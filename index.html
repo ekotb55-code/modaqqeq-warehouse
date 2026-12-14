@@ -582,6 +582,16 @@ applyFs(fsLevel());
       <div class="btnrow" style="margin-top:10px"><button class="btn ghost sm" id="itXls">رفع إكسل (اسم الصنف + المخزن)</button><button class="btn ghost sm" id="itImport">استيراد من شيت جوجل</button></div>
       <input type="file" id="itFile" class="hidden" accept=".xlsx,.xls,.csv">
     </div>
+    <div class="box" id="dbBox">
+      <div class="hrow wrap"><h3 style="margin:0">قايمة الأصناف على موبايلات العمال</h3><span class="note" id="dbSum"></span></div>
+      <div class="note">أسماء الأصناف وباركوداتها (الأساسي والفرعية) بتنزل على موبايل العامل مرة واحدة، فالمسح بيتأكد في الحال من غير ما يستنى السيرفر. البرنامج بيتسحب لوحده كل يوم. الأصناف اللي في التصنيفات المعلّم عليها تحت، أو اللي اسمها فيه الكلمات دي، <b>مش بتنزل</b>.</div>
+      <div class="bar2 hidden" id="dbBar"><i></i></div>
+      <div class="btnrow" style="margin:10px 0"><button class="btn sm" id="dbSync">اسحب من البرنامج دلوقتي</button></div>
+      <div class="field"><label>تصنيفات مش بتنزل على الموبايل (أرشيف، سايب، خدمة، بالقطعة، عروض...)</label>
+        <input id="exQ" type="search" placeholder="ابحث عن تصنيف" style="margin-bottom:6px"><div class="wlist" id="exCats"><div class="empty"><div class="spin"></div></div></div></div>
+      <div class="field"><label for="exWords">كلمات في اسم الصنف تمنع نزوله (افصل بفاصلة)</label><input id="exWords" placeholder="مثلاً: سايب"></div>
+      <div class="err" id="exErr"></div><button class="btn ok sm" id="exSave">حفظ الاستبعاد</button>
+    </div>
   </div>
 
   <!-- الفواتير -->
@@ -963,6 +973,7 @@ function afterLogin(u) {
   paintMe();
   paintTabs(u);
   loadLogo();
+  if (u.prep) setTimeout(loadDb, 1500);
   setTab(ls('wh_tab') && st.tabs.some(t => t[0] === ls('wh_tab')) ? ls('wh_tab') : st.tabs[0][0]);
   show('home');
   loadOrders();
@@ -1250,7 +1261,8 @@ async function openPrep(id) {
   show('prep');
   $('ilist').innerHTML = '<div class="empty"><div class="spin"></div>بنجيب أصناف الطلبية...</div>';
   $('pBranch').textContent = '...'; $('pSub').textContent = ''; $('backNote').classList.add('hidden');
-  st.take = false; st.dirty = false; st.last = { code: '', at: 0 };
+  st.take = false; st.dirty = false; st.last = { code: '', at: 0 }; st.pick = null;
+  loadDb();
   setLast('', 'جاهز', 'دوس «امسح» وابدأ بأول صنف', '');
   st.cand = null;
   try {
@@ -1293,7 +1305,8 @@ function setClosed(it, on) {
   it.codes = parts.join(',');
 }
 function isOpen(it) { return !it.na && !isClosed(it) && it.done < it.qty; }
-function curItem() { return st.items.find(isOpen); }
+// الصنف اللي عليه الدور: اللي اختاره من القايمة (لو لسه مفتوح)، وإلا أول صنف مفتوح بالترتيب
+function curItem() { return (st.pick != null && st.items.find(it => it.n === st.pick && isOpen(it))) || st.items.find(isOpen); }
 function renderPrep(hitN) {
   const items = st.items;
   const handled = items.filter(it => !isOpen(it)).length;
@@ -1368,6 +1381,7 @@ $('doneBtn').onclick = () => {
 };
 function itemMenu(it) {
   const bg = sheet('<h3>' + esc(it.name) + '</h3><div class="sub">المطلوب ' + it.qty + ' · المحضّر ' + it.done + (it.na ? ' · متعلم عليه غير متوفر' : '') + '</div>' +
+    (isOpen(it) && curItem() !== it ? '<button class="btn ok block" data-m="pick">حضّره دلوقتي</button>' : '') +
     '<button class="btn block" data-m="type">' + ICO_KEY + 'اكتب العدد</button>' +
     (it.na ? '<button class="btn ghost block" data-m="unna">رجّعه متوفر</button>' : '<button class="btn danger block" data-m="na">' + ICO_NA + 'غير متوفر</button>') +
     (isClosed(it) ? '<button class="btn ghost block" data-m="reopen">رجّعه للتحضير</button>' : (it.done > 0 && it.done < it.qty ? '<button class="btn ok block" data-m="close">' + ICO_OK + 'خلص كده (' + it.done + ' من ' + it.qty + ')</button>' : '')) +
@@ -1375,10 +1389,11 @@ function itemMenu(it) {
   bg.addEventListener('click', e => {
     const m = e.target.closest('[data-m]'); if (!m) return;
     bg.remove();
-    if (m.dataset.m === 'type') typeQty(it);
+    if (m.dataset.m === 'pick') { st.pick = it.n; renderPrep(); }
+    else if (m.dataset.m === 'type') typeQty(it);
     else if (m.dataset.m === 'na') setNa(it, true);
     else if (m.dataset.m === 'unna') setNa(it, false);
-    else if (m.dataset.m === 'reopen') { setClosed(it, false); $('prep').classList.remove('done'); changed(it.n); }
+    else if (m.dataset.m === 'reopen') { setClosed(it, false); st.pick = it.n; $('prep').classList.remove('done'); changed(it.n); }
     else if (m.dataset.m === 'close') closeItem(it);
     else if (m.dataset.m === 'zero') { if (confirm('تصفّر «' + it.name + '»؟')) { it.done = 0; it.manual = 0; it.codes = ''; it.na = false; $('prep').classList.remove('done'); changed(it.n); } }
   });
@@ -1610,8 +1625,36 @@ function onCode(raw) {
   st.pauseUntil = now + 600;
   st.queue = st.queue.then(() => handleCode(code)).catch(() => {});
 }
+// ---------- قايمة الأصناف والباركودات على الموبايل (بتنزل مرة وتتحدث لما تتغير) ----------
+st.db = null;
+function dbBuild(items) {
+  const m = new Map();
+  (items || []).forEach(r => { for (let i = 1; i < r.length; i++) { const a = m.get(r[i]); if (a) { if (a.indexOf(r[0]) < 0) a.push(r[0]); } else m.set(r[i], [r[0]]); } });
+  return m;
+}
+function dbNames(code) {
+  if (!st.db) { try { const c = JSON.parse(ls('wh_db') || 'null'); if (c && c.items) { st.db = dbBuild(c.items); st.dbVer = c.ver; st.dbN = c.items.length; } } catch (e) {} }
+  return st.db ? st.db.get(code) || null : null;
+}
+let dbLoading = null;
+function loadDb() {
+  if (dbLoading) return dbLoading;
+  dbNames('');
+  dbLoading = (async () => {
+    try {
+      const r = await api('whItemsDb', { have: st.dbVer || '' });
+      if (!r.same && r.items) {
+        st.db = dbBuild(r.items); st.dbVer = r.ver; st.dbN = r.items.length;
+        try { ls('wh_db', JSON.stringify({ ver: r.ver, items: r.items })); } catch (e) {}
+      }
+    } catch (e) {} finally { dbLoading = null; }
+  })();
+  return dbLoading;
+}
 async function namesOf(code) {
   if (st.codes[code]) return [st.codes[code]];
+  const local = dbNames(code);
+  if (local) return local;
   let cache = {};
   try { cache = JSON.parse(ls('wh_codes') || '{}'); } catch (e) {}
   if (cache[code]) return cache[code];
@@ -1633,9 +1676,24 @@ async function handleCode(code) {
   if (!names.length) { beep(false); return setLast('bad', 'باركود مش معروف في المخزن', code, 'اتأكد إنه الصنف الصح'); }
   if (!match.length) { beep(false); return setLast('bad', 'الصنف ده مش في الطلبية', names[0], 'رجّعه مكانه'); }
   match.forEach(it => { st.codes[code] = it.name; });
-  // صنف لسه مفتوح، ولو مفيش: صنف متعلم عليه غير متوفر أو اتقفل ناقص يرجع يتفتح
-  const it = match.find(isOpen) || match.find(x => (x.na || isClosed(x)) && x.done < x.qty);
-  if (!it) { beep(false); const m = match[0]; return setLast('bad', 'الكمية زيادة', m.name, 'المطلوب ' + m.qty + ' بس - رجّع القطعة دي'); }
+  // بالدور: القطعة بتتحسب للصنف اللي قدامه بس
+  const cur = curItem();
+  let it = null;
+  if (cur) {
+    if (match.indexOf(cur) >= 0) it = cur;
+    else {
+      beep(false);
+      const m = match[0];
+      if (m.done >= m.qty && !m.na) { say('الصنف ده خِلِص. هات ' + cur.name, true); return setLast('bad', 'الصنف ده خلص - رجّع القطعة', m.name, 'المطلوب دلوقتي: ' + cur.name); }
+      say('مش ده. هات ' + cur.name, true);
+      return setLast('bad', 'مش ده الدور - رجّعه مكانه', m.name, 'هات: ' + cur.name);
+    }
+  } else {
+    // كل الأصناف خلصت: صنف متعلم عليه غير متوفر أو اتقفل ناقص يرجع يتفتح
+    it = match.find(x => (x.na || isClosed(x)) && x.done < x.qty);
+    if (!it) { beep(false); const m = match[0]; return setLast('bad', 'الكمية زيادة', m.name, 'المطلوب ' + m.qty + ' بس - رجّع القطعة دي'); }
+    st.pick = it.n;
+  }
   it.na = false; setClosed(it, false);
   it.done += 1;
   it.codes = (it.codes ? it.codes + ',' : '') + code;
@@ -1930,14 +1988,16 @@ function parseRows(aoa) {
 async function syncCatalog(force) {
   let r = await api('whSync', { status: true });
   const age = r.sync.done ? (Date.now() - new Date(r.sync.done.replace(' ', 'T')).getTime()) / 36e5 : 1e9;
-  if (!force && r.sync.done && !r.sync.running && age < 24) return true;
+  // الأسماء جاهزة لما مرحلة الصفحات تخلص (الباركودات الفرعية بتكمل في الخلفية)
+  const namesReady = sy => sy.done && (!sy.running || sy.phase === 'codes');
+  if (!force && namesReady(r.sync) && age < 24) return true;
   let first = true, errors = 0;
   for (;;) {
     try { r = await api('whSync', { restart: force && first }); errors = 0; }
     catch (err) { if (++errors >= 4) throw err; await new Promise(ok => setTimeout(ok, 4000)); continue; }
     first = false;
     const sy = r.sync;
-    if (!sy.running && sy.done) { if ($('chkT')) $('chkT').textContent = 'اتسحب ' + sy.total + ' صنف ✓'; return true; }
+    if (namesReady(sy) && !(force && first)) { if ($('chkT')) $('chkT').textContent = 'اتسحب ' + sy.total + ' صنف ✓' + (sy.running ? ' · الباركودات الفرعية بتتسحب في الخلفية' : ''); return true; }
     const pct = sy.pages ? Math.round(100 * (sy.page - 1) / sy.pages) : 0;
     if ($('chk')) $('chk').querySelector('h3').textContent = 'بنسحب أصناف نسخة المخزن من البرنامج (أول مرة بتاخد كام دقيقة)...';
     if ($('chkT')) $('chkT').textContent = (sy.count || 0) + ' صنف' + (sy.pages ? ' · صفحة ' + Math.min(sy.page, sy.pages) + ' من ' + sy.pages : '');
@@ -2053,6 +2113,7 @@ async function loadStores(quiet) {
     renderStores();
     fillItStores();
     loadItems();
+    loadExcl();
   } catch (err) { $('stList').innerHTML = '<div class="empty">' + esc(arErr(err)) + '<br><br><button class="btn ghost" onclick="loadStores()">جرّب تاني</button></div>'; }
 }
 function personOf(n) { return ((st.sd && st.sd.people) || []).find(p => key(p.name) === key(n)) || { name: n }; }
@@ -2235,6 +2296,60 @@ $('itImport').onclick = () => {
       bg.remove(); toast(r.items + ' صنف في ' + r.stores + ' مخزن' + (r.newStores ? ' (' + r.newStores + ' مخزن جديد)' : '') + ' ✓', 'ok'); loadStores(true);
     } catch (err) { b.disabled = false; b.textContent = 'استيراد'; bg.querySelector('#imErr').textContent = arErr(err); }
   };
+};
+
+
+// ---------- قايمة الأصناف على الموبايل: الاستبعاد والسحب ----------
+function syncText(sy) {
+  if (!sy) return '';
+  if (sy.running && sy.phase !== 'codes') return 'بيسحب قايمة الأصناف... صفحة ' + Math.min(sy.page, sy.pages || sy.page) + (sy.pages ? ' من ' + sy.pages : '');
+  if (sy.running) return 'بيسحب الباركودات الفرعية... فاضل ' + (sy.itemsLeft || 0) + ' صنف';
+  return sy.codesDone ? 'آخر سحب: ' + sy.codesDone + ' · ' + (sy.items || 0) + ' صنف بينزل على الموبايل' : (sy.done ? 'الأسماء اتسحبت ' + sy.done + ' · الباركودات الفرعية لسه' : 'لسه ما اتسحبش');
+}
+async function loadExcl() {
+  try {
+    const r = await api('whExclGet', {});
+    st.ex = r;
+    $('dbSum').textContent = syncText(r.sync);
+    $('exWords').value = (r.words || []).join('، ');
+    renderExcl();
+  } catch (err) { $('exCats').innerHTML = '<div class="empty">' + esc(arErr(err)) + '</div>'; }
+}
+function renderExcl() {
+  const r = st.ex; if (!r) return;
+  const q = key($('exQ').value);
+  const list = (r.cats || []).filter(c => !q || key(c.name).indexOf(q) >= 0);
+  $('exCats').innerHTML = list.length ? list.map(c => '<label class="wrow"><input type="checkbox" value="' + esc(c.name) + '"' + (c.off ? ' checked' : '') + '><span>' + esc(c.name) + '<small style="color:var(--mute)">' + c.n + ' صنف</small></span></label>').join('')
+    : '<div class="empty">' + (r.cats && r.cats.length ? 'مفيش تصنيف كده' : 'التصنيفات هتظهر بعد أول سحب من البرنامج') + '</div>';
+}
+$('exQ').addEventListener('input', renderExcl);
+$('exCats').addEventListener('change', e => { const c = (st.ex.cats || []).find(x => x.name === e.target.value); if (c) c.off = e.target.checked; });
+$('exSave').onclick = async () => {
+  $('exErr').textContent = ''; $('exSave').disabled = true;
+  try {
+    const r = await api('whExclSave', { cats: (st.ex.cats || []).filter(c => c.off).map(c => c.name), words: $('exWords').value.split(/[,،]/).map(x => x.trim()).filter(Boolean) });
+    toast('اتحفظ ✓ - الموبايلات هتاخد القايمة الجديدة', 'ok');
+  } catch (err) { $('exErr').textContent = arErr(err); }
+  $('exSave').disabled = false;
+};
+$('dbSync').onclick = async () => {
+  const b = $('dbSync'); b.disabled = true; $('dbBar').classList.remove('hidden');
+  let first = true, errors = 0;
+  try {
+    for (;;) {
+      let r;
+      try { r = await api('whSync', { restart: first }); errors = 0; }
+      catch (err) { if (++errors >= 4) throw err; await new Promise(ok => setTimeout(ok, 4000)); continue; }
+      first = false;
+      const sy = r.sync;
+      $('dbSum').textContent = syncText(sy);
+      const pct = !sy.running ? 100 : sy.phase !== 'codes' ? (sy.pages ? Math.round(50 * (sy.page - 1) / sy.pages) : 0) : (sy.items ? 50 + Math.round(50 * (1 - sy.itemsLeft / sy.items)) : 50);
+      $('dbBar').querySelector('i').style.width = pct + '%';
+      if (!sy.running) { toast('القايمة اتسحبت ✓', 'ok'); loadExcl(); break; }
+      if ($('pStores').classList.contains('hidden')) { toast('السحب هيكمّل لوحده في الخلفية'); break; }
+    }
+  } catch (err) { toast(arErr(err), 'bad'); }
+  b.disabled = false; $('dbBar').classList.add('hidden');
 };
 
 // ---------- التثبيت على الموبايل ----------
