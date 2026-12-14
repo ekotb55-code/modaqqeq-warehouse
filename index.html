@@ -314,6 +314,9 @@ applyFs(fsLevel());
   .tgl.on { background: var(--ok); }
   .tgl.on i { right: auto; left: 3px; }
   .meout { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 14px auto 2px; background: none; border: 0; color: var(--red); font-weight: 800; cursor: pointer; padding: 8px 16px; }
+  .mever { text-align: center; font-size: calc(11px * var(--fs)); color: #94A3B8; margin: 4px 0 0; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .dbref { border: 0; background: none; color: var(--blue); font-size: calc(15px * var(--fs)); line-height: 1; padding: 2px 6px; cursor: pointer; border-radius: 8px; }
+  .dbref.spin2 { animation: sp .8s linear infinite; }
   .meout svg { width: calc(18px * var(--fs)); height: calc(18px * var(--fs)); }
   /* حجم الخط */
   .fsbox { margin: 4px 0 6px; }
@@ -1036,7 +1039,9 @@ $('btnMe').onclick = async () => {
       (canBio ? meRow('meBio', FP_ICO, 'الدخول بالبصمة', '<span class="tgl' + (bio ? ' on' : '') + '"><i></i></span>') : '') +
       meRow('meShare', QR_ICO, 'شارك التطبيق') +
     '</div>' +
-    '<button class="meout" id="meOut" type="button">' + MI.out + 'خروج</button>');
+    '<button class="meout" id="meOut" type="button">' + MI.out + 'خروج</button>' +
+    '<div class="mever">نسخة ' + APP_VER + ' · <span id="dbN">' + (dbNames('') , st.dbN ? st.dbN.toLocaleString('en') : '-') + '</span> صنف' +
+    '<button class="dbref" id="dbRef" type="button" aria-label="تحديث الأصناف" title="تحديث الأصناف">↻</button></div>');
   bg.querySelector('.sheet').classList.add('mesheet');
   bg.querySelector('#meAv').onclick = mePhotoPick;
   const tog = (rowId, panelId) => {
@@ -1047,6 +1052,15 @@ $('btnMe').onclick = async () => {
   wireVoiceSettings(bg);
   wireFsSettings(bg);
   bg.querySelector('#meShare').onclick = () => shareApp();
+  bg.querySelector('#dbRef').onclick = async () => {
+    const b = bg.querySelector('#dbRef');
+    if (b.classList.contains('spin2')) return;
+    b.classList.add('spin2');
+    const ok = await loadDb(true);
+    b.classList.remove('spin2');
+    if (ok) { bg.querySelector('#dbN').textContent = (st.dbN || 0).toLocaleString('en'); toast('الأصناف اتحدثت ✓', 'ok'); }
+    else toast('مقدرتش أحدّث الأصناف - اتأكد من النت وجرّب تاني', 'bad');
+  };
   bg.querySelector('#pSave').onclick = async () => {
     const o = $('pOld').value.trim(), n = $('pNew').value.trim();
     $('pErr').textContent = '';
@@ -1090,6 +1104,7 @@ function wireFsSettings(bg) {
 
 // ---------- مشاركة رابط التطبيق بـ QR ----------
 const APP_URL = 'https://ekotb55-code.github.io/modaqqeq-warehouse/';
+const APP_VER = 16; // رقم النسخة - بيزيد مع كل تحديث
 const QR_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>';
 function loadQrLib() {
   if (window.qrcode) return Promise.resolve();
@@ -1637,19 +1652,22 @@ function dbNames(code) {
   return st.db ? st.db.get(code) || null : null;
 }
 let dbLoading = null;
-function loadDb() {
-  if (dbLoading) return dbLoading;
+// force = يجيب القايمة كلها من جديد حتى لو النسخة زي اللي على الموبايل ← true لو نجح
+function loadDb(force) {
+  if (dbLoading && !force) return dbLoading;
   dbNames('');
-  dbLoading = (async () => {
+  const run = (async () => {
     try {
-      const r = await api('whItemsDb', { have: st.dbVer || '' });
+      const r = await api('whItemsDb', { have: force ? '' : (st.dbVer || '') });
       if (!r.same && r.items) {
         st.db = dbBuild(r.items); st.dbVer = r.ver; st.dbN = r.items.length;
         try { ls('wh_db', JSON.stringify({ ver: r.ver, items: r.items })); } catch (e) {}
       }
-    } catch (e) {} finally { dbLoading = null; }
+      return true;
+    } catch (e) { return false; } finally { if (dbLoading === run) dbLoading = null; }
   })();
-  return dbLoading;
+  dbLoading = run;
+  return run;
 }
 async function namesOf(code) {
   if (st.codes[code]) return [st.codes[code]];
