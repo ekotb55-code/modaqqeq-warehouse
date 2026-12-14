@@ -317,6 +317,9 @@ applyFs(fsLevel());
   .mever { text-align: center; font-size: calc(11px * var(--fs)); color: #94A3B8; margin: 4px 0 0; display: flex; align-items: center; justify-content: center; gap: 4px; }
   .dbref { border: 0; background: none; color: var(--blue); font-size: calc(15px * var(--fs)); line-height: 1; padding: 2px 6px; cursor: pointer; border-radius: 8px; }
   .dbref.spin2 { animation: sp .8s linear infinite; }
+  .ib.dbib { position: relative; }
+  .dbn { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); background: var(--gold); color: var(--ink); font-size: 10px; font-weight: 800; border-radius: 99px; padding: 0 5px; line-height: 15px; white-space: nowrap; }
+  .ib.dbib.spin2 svg { animation: sp 1s linear infinite; }
   .meout svg { width: calc(18px * var(--fs)); height: calc(18px * var(--fs)); }
   /* حجم الخط */
   .fsbox { margin: 4px 0 6px; }
@@ -532,6 +535,7 @@ applyFs(fsLevel());
   <div class="hero">
     <div class="row">
       <div class="who"><span id="hello"></span><b id="hTitle">الطلبيات</b></div>
+      <button class="ib dbib hidden" id="btnDb" aria-label="تحديث الأصناف" title="تحديث الأصناف على الموبايل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span class="dbn" id="dbBadge"></span></button>
       <button class="ib" id="btnRefresh" aria-label="تحديث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
       <button class="ib" id="installBtn" aria-label="تثبيت التطبيق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></button>
       <button class="ib" id="btnMe" aria-label="حسابي" style="padding:0;overflow:hidden"></button>
@@ -976,6 +980,7 @@ function afterLogin(u) {
   paintMe();
   paintTabs(u);
   loadLogo();
+  dbNames(''); paintDb();
   if (u.prep) setTimeout(loadDb, 1500);
   setTab(ls('wh_tab') && st.tabs.some(t => t[0] === ls('wh_tab')) ? ls('wh_tab') : st.tabs[0][0]);
   show('home');
@@ -1104,7 +1109,7 @@ function wireFsSettings(bg) {
 
 // ---------- مشاركة رابط التطبيق بـ QR ----------
 const APP_URL = 'https://ekotb55-code.github.io/modaqqeq-warehouse/';
-const APP_VER = 16; // رقم النسخة - بيزيد مع كل تحديث
+const APP_VER = 17; // رقم النسخة - بيزيد مع كل تحديث
 const QR_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>';
 function loadQrLib() {
   if (window.qrcode) return Promise.resolve();
@@ -1552,7 +1557,8 @@ async function camStart() {
       if (caps.zoom && caps.zoom.max > caps.zoom.min) { st.zoomCaps = caps.zoom; $('camZoom').classList.remove('hidden'); if (st.zoomOn) setZoom(true); }
     } catch (e) {}
     if ('BarcodeDetector' in window) {
-      const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf'] });
+      // ITF وCode39 اتشالوا: بيطلّعوا قرايات غلط من التكت المطبوعة
+      const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] });
       let alive = true;
       stopLoop = () => { alive = false; };
       // بندوّر في نص الصورة (أصغر = أسرع وأدق)، وكل تالت مرة في الصورة كلها لو الباركود على الجنب
@@ -1570,7 +1576,7 @@ async function camStart() {
             src = cv;
           }
           const r = await det.detect(src);
-          if (r && r.length) r.forEach(x => { if (x.rawValue) onCode(x.rawValue); });
+          if (r && r.length) r.forEach(x => { if (x.rawValue) onCode(x.rawValue, x.format); });
         } catch (e) {}
         setTimeout(tick, 15);
       };
@@ -1579,7 +1585,7 @@ async function camStart() {
       await loadZx();
       if (!stream) return;
       zx = new ZXing.BrowserMultiFormatReader();
-      const cb = res => { if (res) onCode(res.getText()); };
+      const cb = res => { if (!res) return; let f = ''; try { f = String(ZXing.BarcodeFormat[res.getBarcodeFormat()] || ''); } catch (e) {} if (/ITF|CODE_39|CODABAR|CODE_93/.test(f)) return; onCode(res.getText(), f); };
       if (typeof zx.decodeFromStream === 'function') zx.decodeFromStream(stream, vid, cb);
       else zx.decodeFromVideoElementContinuously(vid, cb);
       stopLoop = () => { try { zx.reset(); } catch (e) {} };
@@ -1616,22 +1622,30 @@ document.addEventListener('visibilitychange', () => {
 
 // كل مسحة: نفس الباركود ما يتحسبش تاني غير لما يغيب عن الكاميرا GAP ملي ثانية
 // الباركود الرقمي (EAN-8 / UPC / EAN-13 / 14) آخر رقم فيه بيتحسب من الباقي - لو مش مظبوط يبقى الكاميرا قرت غلط
-function validCode(c) {
-  if (!/^\d+$/.test(c) || [8, 12, 13, 14].indexOf(c.length) < 0) return c.length >= 3;
+// نوع الباركود: باركود المنتج (EAN/UPC) آخر رقم فيه بيتحسب من الباقي - لو مش مظبوط يبقى الكاميرا قرت غلط
+// باركود التكت (Code128) فيه تأكيد داخلي، والباركود الأساسي في البرنامج رقم مسلسل الحساب ده مش بيمشي عليه
+function isEanFmt(f) { return /^(ean_?13|ean_?8|upc_?a|upc_?e)$/i.test(String(f || '')); }
+function eanOk(c) {
+  if (!/^\d+$/.test(c) || [8, 12, 13, 14].indexOf(c.length) < 0) return false;
   let sum = 0;
   for (let i = c.length - 2, w = 3; i >= 0; i--, w = 4 - w) sum += Number(c[i]) * w;
   return (10 - sum % 10) % 10 === Number(c[c.length - 1]);
 }
-function onCode(raw) {
+function validCode(c, f) {
+  if (isEanFmt(f)) return eanOk(c);
+  if (f) return c.length >= 3;                 // Code128 وغيره: زي ما هو
+  return /^\d+$/.test(c) && [8, 12, 13, 14].indexOf(c.length) >= 0 ? eanOk(c) : c.length >= 3;
+}
+function knownCode(c) { return !!(st.codes[c] || dbNames(c)); }
+function onCode(raw, fmt) {
   const code = String(raw || '').trim();
   if (!code || !st.order || !stream || $('prep').classList.contains('hidden')) return;
-  if (!validCode(code)) return;
+  if (!validCode(code, fmt)) return;
   const now = Date.now();
   // بعد كل مسحة الكاميرا بتقف ثانية تعرض النتيجة (ولو نفس القطعة لسه قدامها ما تتحسبش تاني)
   if (now < (st.pauseUntil || 0)) { if (code === st.last.code) st.last.at = now; return; }
-  // الباركود اللي ليه رقم تأكيد (EAN/UPC) بيتحسب من أول قراية - غير كده لازم يتقري مرتين ورا بعض
-  const sure = /^\d+$/.test(code) && [8, 12, 13, 14].indexOf(code.length) >= 0;
-  if (!sure && !(code === st.last.code && now - st.last.at < GAP)) {
+  // الباركود المعروف (في أصناف الموبايل) بيتحسب من أول قراية - المش معروف لازم يتقري مرتين ورا بعض بنفس الأرقام
+  if (!knownCode(code) && !(code === st.last.code && now - st.last.at < GAP)) {
     if (!st.cand || st.cand.code !== code || now - st.cand.at > 900) { st.cand = { code: code, at: now }; return; }
   }
   st.cand = null;
@@ -1651,6 +1665,20 @@ function dbNames(code) {
   if (!st.db) { try { const c = JSON.parse(ls('wh_db') || 'null'); if (c && c.items) { st.db = dbBuild(c.items); st.dbVer = c.ver; st.dbN = c.items.length; } } catch (e) {} }
   return st.db ? st.db.get(code) || null : null;
 }
+function paintDb() {
+  const b = $('dbBadge'); if (!b) return;
+  b.textContent = st.dbN ? (st.dbN >= 1000 ? (Math.round(st.dbN / 100) / 10) + 'k' : st.dbN) : '0';
+  $('btnDb').classList.toggle('hidden', !(st.user && st.user.prep));
+}
+$('btnDb').onclick = async () => {
+  const b = $('btnDb');
+  if (b.classList.contains('spin2')) return;
+  b.classList.add('spin2');
+  const ok = await loadDb(true);
+  b.classList.remove('spin2');
+  if (ok) toast('الأصناف اتحدثت ✓ (' + (st.dbN || 0).toLocaleString('en') + ' صنف)', 'ok');
+  else toast('مقدرتش أحدّث الأصناف - اتأكد من النت وجرّب تاني', 'bad');
+};
 let dbLoading = null;
 // force = يجيب القايمة كلها من جديد حتى لو النسخة زي اللي على الموبايل ← true لو نجح
 function loadDb(force) {
@@ -1663,27 +1691,17 @@ function loadDb(force) {
         st.db = dbBuild(r.items); st.dbVer = r.ver; st.dbN = r.items.length;
         try { ls('wh_db', JSON.stringify({ ver: r.ver, items: r.items })); } catch (e) {}
       }
+      paintDb();
       return true;
     } catch (e) { return false; } finally { if (dbLoading === run) dbLoading = null; }
   })();
   dbLoading = run;
   return run;
 }
+// المسح بيقارن بس بالأصناف اللي على الموبايل وباركودات أصناف الطلبية - من غير سيرفر
 async function namesOf(code) {
   if (st.codes[code]) return [st.codes[code]];
-  const local = dbNames(code);
-  if (local) return local;
-  let cache = {};
-  try { cache = JSON.parse(ls('wh_codes') || '{}'); } catch (e) {}
-  if (cache[code]) return cache[code];
-  setLast('', 'بيتأكد من الباركود...', code, '');
-  const r = await api('whCode', { code: code });
-  if (r.names && r.names.length) {
-    cache[code] = r.names;
-    const ks = Object.keys(cache); if (ks.length > 3000) ks.slice(0, 1000).forEach(k => delete cache[k]);
-    ls('wh_codes', JSON.stringify(cache));
-  }
-  return r.names || [];
+  return dbNames(code) || [];
 }
 async function handleCode(code) {
   let names;
@@ -1691,8 +1709,8 @@ async function handleCode(code) {
   catch (err) { beep(false); setLast('bad', 'مقدرتش أتأكد من الباركود', code, arErr(err)); st.last.code = ''; return; }
   const ks = names.map(key);
   const match = st.items.filter(it => ks.indexOf(it.k) >= 0);
-  if (!names.length) { beep(false); return setLast('bad', 'باركود مش معروف في المخزن', code, 'اتأكد إنه الصنف الصح'); }
-  if (!match.length) { beep(false); return setLast('bad', 'الصنف ده مش في الطلبية', names[0], 'رجّعه مكانه'); }
+  if (!names.length) { beep(false); return setLast('bad', 'باركود مش معروف: ' + code, 'اتأكد إنه الصنف الصح', 'لو الصنف جديد حدّث الأصناف من زرار الأصناف (الصندوق) في الشاشة الرئيسية'); }
+  if (!match.length) { beep(false); return setLast('bad', 'الصنف ده مش في الطلبية - رجّعه مكانه', names[0], 'باركود ' + code); }
   match.forEach(it => { st.codes[code] = it.name; });
   // بالدور: القطعة بتتحسب للصنف اللي قدامه بس
   const cur = curItem();
@@ -1702,9 +1720,9 @@ async function handleCode(code) {
     else {
       beep(false);
       const m = match[0];
-      if (m.done >= m.qty && !m.na) { say('الصنف ده خِلِص. هات ' + cur.name, true); return setLast('bad', 'الصنف ده خلص - رجّع القطعة', m.name, 'المطلوب دلوقتي: ' + cur.name); }
+      if (m.done >= m.qty && !m.na) { say('الصنف ده خِلِص. هات ' + cur.name, true); return setLast('bad', 'الصنف ده خلص - رجّع القطعة', m.name, 'المطلوب دلوقتي: ' + cur.name + ' · باركود ' + code); }
       say('مش ده. هات ' + cur.name, true);
-      return setLast('bad', 'مش ده الدور - رجّعه مكانه', m.name, 'هات: ' + cur.name);
+      return setLast('bad', 'مش ده الدور - رجّعه مكانه', m.name, 'هات: ' + cur.name + ' · باركود ' + code);
     }
   } else {
     // كل الأصناف خلصت: صنف متعلم عليه غير متوفر أو اتقفل ناقص يرجع يتفتح
