@@ -374,7 +374,7 @@ applyFs(fsLevel());
     .topbar .t { font-size: 18px; }
     #home { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: auto auto 1fr; min-height: 100vh; }
     #home > .topbar { grid-column: 1 / -1; }
-    #home > .hero { grid-column: 2; grid-row: 2; background: transparent; color: var(--ink); padding: 22px 32px 0; }
+    #home > .hero { grid-column: 2; grid-row: 2; background: transparent; color: var(--ink); padding: 22px 32px 0; width: 100%; max-width: 1280px; }
     #home > .tabs { grid-column: 1; grid-row: 2 / span 2; flex-direction: column; gap: 4px; padding: 20px 12px; background: #fff; border-inline-end: 1px solid var(--line); overflow: visible; align-self: stretch; }
     #home > .tabs.hidden { display: flex !important; }
     #home > .pane { grid-column: 2; grid-row: 3; padding: 16px 32px 40px; width: 100%; max-width: 1280px; }
@@ -961,6 +961,14 @@ function paintMe() {
 function afterLogin(u) {
   st.user = u; ls('wh_user', JSON.stringify(u));
   paintMe();
+  paintTabs(u);
+  loadLogo();
+  setTab(ls('wh_tab') && st.tabs.some(t => t[0] === ls('wh_tab')) ? ls('wh_tab') : st.tabs[0][0]);
+  show('home');
+  loadOrders();
+}
+// التابات حسب الصلاحيات (بتتعاد لما الصلاحيات تتغير من السيرفر)
+function paintTabs(u) {
   $('hello').textContent = 'أهلاً، ' + (u.name || '') + ((u.keeperOf || []).length ? ' · أمين مخزن ' + u.keeperOf.join(' و') : (u.workOf || []).length ? ' · ' + u.workOf.join(' و') : '');
   const tabs = [];
   if (u.prep) tabs.push(['prep', 'التحضير']);
@@ -971,10 +979,7 @@ function afterLogin(u) {
   $('tabs').innerHTML = tabs.map(t => '<button class="tab" data-t="' + t[0] + '">' + t[1] + '<span class="n hidden" id="n_' + t[0] + '"></span></button>').join('');
   $('tabs').classList.toggle('hidden', tabs.length < 2);
   $('tabs').classList.toggle('many', tabs.length >= 5);
-  loadLogo();
-  setTab(ls('wh_tab') && tabs.some(t => t[0] === ls('wh_tab')) ? ls('wh_tab') : tabs[0][0]);
-  show('home');
-  loadOrders();
+  st.tabs = tabs;
 }
 
 // ---------- حسابي: الصورة وكلمة السر والبصمة والخروج ----------
@@ -2271,7 +2276,11 @@ window.addEventListener('beforeunload', () => { if (st.dirty) doSave(); });
   const u = ls('wh_user');
   if (u && ls('wh_pass')) {
     try { afterLogin(JSON.parse(u)); } catch (e) { showLogin(); }
-    api('whLogin', {}).then(r => { st.user = r; ls('wh_user', JSON.stringify(r)); paintMe(); })
+    api('whLogin', {}).then(r => {
+      const old = st.tabs ? st.tabs.map(t => t[0]).join() : '';
+      st.user = r; ls('wh_user', JSON.stringify(r)); paintMe(); paintTabs(r);
+      if (st.tabs.map(t => t[0]).join() !== old) setTab(st.tabs.some(t => t[0] === st.tab) ? st.tab : st.tabs[0][0]);
+    })
       .catch(err => { if (err.auth) { toast(arErr(err), 'bad'); ls('wh_pass', null); showLogin(); } });
   } else showLogin();
 })();
