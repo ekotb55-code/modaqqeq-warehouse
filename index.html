@@ -287,6 +287,34 @@ applyFs(fsLevel());
   #viewer { position: fixed; inset: 0; background: rgba(0,0,0,.9); z-index: 90; display: flex; align-items: center; justify-content: center; }
   #viewer img { max-width: 100%; max-height: 100%; }
 
+  /* شاشة حسابك */
+  .sheet.mesheet { padding-top: 0; text-align: center; }
+  .mehead { height: 84px; margin: 0 -14px; background: var(--blue); border-radius: 18px 18px 0 0; }
+  .mephoto { position: relative; display: block; margin: -56px auto 0; width: calc(108px * var(--fs)); height: calc(108px * var(--fs)); border-radius: 50%; border: 4px solid #fff; background: var(--blue-l); padding: 0; cursor: pointer; overflow: visible; }
+  .mephoto img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+  .mephoto > span:first-child { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: calc(42px * var(--fs)); font-weight: 800; color: var(--blue-d); }
+  .mecam { position: absolute; bottom: 0; left: 0; width: calc(32px * var(--fs)); height: calc(32px * var(--fs)); border-radius: 50%; background: var(--blue); color: #fff; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; }
+  .mecam svg { width: 60%; height: 60%; }
+  .mename { font-size: calc(19px * var(--fs)); font-weight: 800; margin-top: 8px; }
+  .mehint { font-size: calc(12px * var(--fs)); color: var(--mute); margin-bottom: 8px; }
+  .mlist { text-align: right; }
+  .mrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 4px; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; text-align: right; }
+  .mrow.static { cursor: default; border-bottom: 0; padding-bottom: 4px; }
+  .mrow .mi { color: var(--blue); display: flex; }
+  .mrow .mi svg { width: calc(22px * var(--fs)); height: calc(22px * var(--fs)); }
+  .mrow .ml { flex: 1; font-weight: 700; }
+  .mrow .mv { color: var(--blue); font-weight: 700; font-size: calc(13px * var(--fs)); }
+  .mrow .mc { color: var(--mute); display: flex; transition: transform .2s; }
+  .mrow .mc svg { width: calc(18px * var(--fs)); height: calc(18px * var(--fs)); }
+  .mrow.open .mc { transform: rotate(-90deg); }
+  .mpanel { padding: 4px 4px 12px; border-bottom: 1px solid var(--line); }
+  .mpanel .field input { text-align: right; font-size: inherit; letter-spacing: 0; padding: 10px 12px; }
+  .tgl { width: calc(44px * var(--fs)); height: calc(26px * var(--fs)); border-radius: 99px; background: #CBD5E1; position: relative; transition: background .2s; flex: none; }
+  .tgl i { position: absolute; top: 3px; right: 3px; width: calc(20px * var(--fs)); height: calc(20px * var(--fs)); border-radius: 50%; background: #fff; transition: right .2s, left .2s; }
+  .tgl.on { background: var(--ok); }
+  .tgl.on i { right: auto; left: 3px; }
+  .meout { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 14px auto 2px; background: none; border: 0; color: var(--red); font-weight: 800; cursor: pointer; padding: 8px 16px; }
+  .meout svg { width: calc(18px * var(--fs)); height: calc(18px * var(--fs)); }
   /* حجم الخط */
   .fsbox { margin: 4px 0 6px; }
   .fsrow { display: flex; align-items: center; gap: 10px; direction: ltr; }
@@ -804,25 +832,56 @@ function afterLogin(u) {
 }
 
 // ---------- حسابي: الصورة وكلمة السر والبصمة والخروج ----------
+const ICO = (d, sw) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+const MI = {
+  lock: ICO('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+  size: ICO('<path d="M4 7V5h10v2M9 5v14M7 19h4M15 13v-1h6v1M18 12v7M17 19h2"/>'),
+  vol: ICO('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'),
+  out: ICO('<path d="M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2"/><path d="M9 12h12l-3-3M18 15l3-3"/>'),
+  cam: ICO('<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>'),
+  gal: ICO('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5L5 20"/>'),
+  chev: ICO('<path d="m15 6-6 6 6 6"/>')
+};
+function meRow(id, ico, label, end) {
+  return '<button class="mrow" id="' + id + '" type="button"><span class="mi">' + ico + '</span><span class="ml">' + label + '</span>' + (end || '<span class="mc">' + MI.chev + '</span>') + '</button>';
+}
+function mePhotoPick() {
+  const bg = sheet('<h3 style="text-align:center;margin-bottom:8px">صورتك</h3>' +
+    meRow('pkC', MI.cam, 'صوّر نفسك', ' ') + meRow('pkG', MI.gal, 'صورة من المعرض', ' '));
+  bg.querySelector('#pkC').onclick = () => { bg.remove(); $('meCam').value = ''; $('meCam').click(); };
+  bg.querySelector('#pkG').onclick = () => { bg.remove(); $('meGal').value = ''; $('meGal').click(); };
+}
 $('btnMe').onclick = async () => {
   const u = st.user || {};
   const bio = bioOf(u.name), canBio = await bioAvailable();
-  const bg = sheet('<div class="lsheet"><button id="meAv" style="border:0;background:none;cursor:pointer" aria-label="تغيير الصورة">' + avatar(u.name, u.photo, 'big') + '</button>' +
-    '<h3>' + esc(u.name) + '</h3><div style="display:flex;gap:8px;justify-content:center;margin:6px 0">' +
-    '<button class="btn sm ghost" id="meC">صوّر نفسك</button><button class="btn sm ghost" id="meG">صورة من المعرض</button></div>' +
-    '<hr class="hr"><h3>تغيير كلمة السر</h3>' +
-    '<div class="field"><input id="pOld" type="password" placeholder="كلمة السر الحالية" aria-label="كلمة السر الحالية"></div>' +
-    '<div class="field"><input id="pNew" type="password" placeholder="كلمة السر الجديدة" aria-label="كلمة السر الجديدة"></div>' +
-    '<div class="field"><input id="pNew2" type="password" placeholder="اكتب الجديدة تاني" aria-label="تأكيد كلمة السر الجديدة"></div>' +
-    '<button class="btn block" id="pSave">حفظ كلمة السر</button><div class="err" id="pErr"></div>' +
-    '<hr class="hr"><h3>حجم الخط</h3>' + fsSettingsHtml() +
-    '<hr class="hr"><h3>صوت الموبايل</h3>' + voiceSettingsHtml() +
-    '<hr class="hr"><button class="btn ghost block" id="meShare">' + QR_ICO + 'شارك التطبيق (QR)</button>' +
-    (canBio ? '<hr class="hr"><button class="btn ' + (bio ? 'danger' : 'ok') + ' block" id="meBio">' + (bio ? 'إلغاء الدخول بالبصمة' : 'تفعيل الدخول بالبصمة') + '</button>' : '') +
-    '<hr class="hr"><button class="btn danger block" id="meOut">خروج من التطبيق</button></div>');
-  bg.querySelector('#meC').onclick = () => { $('meCam').value = ''; $('meCam').click(); };
-  bg.querySelector('#meG').onclick = () => { $('meGal').value = ''; $('meGal').click(); };
-  bg.querySelector('#meAv').onclick = () => { $('meGal').value = ''; $('meGal').click(); };
+  const first = esc(String(u.name || '؟').trim().charAt(0));
+  const bg = sheet('<div class="mehead"></div>' +
+    '<button class="mephoto" id="meAv" type="button" aria-label="تغيير الصورة">' +
+      (u.photo ? '<img src="' + esc(u.photo) + '" alt="" onerror="this.remove()">' : '<span>' + first + '</span>') +
+      '<span class="mecam">' + MI.cam + '</span></button>' +
+    '<div class="mename">' + esc(u.name) + '</div><div class="mehint">دوس على الصورة علشان تغيّرها</div>' +
+    '<div class="mlist">' +
+      meRow('rPass', MI.lock, 'تغيير كلمة السر') +
+      '<div class="mpanel hidden" id="pPass">' +
+        '<div class="field"><input id="pOld" type="password" placeholder="كلمة السر الحالية" aria-label="كلمة السر الحالية"></div>' +
+        '<div class="field"><input id="pNew" type="password" placeholder="كلمة السر الجديدة" aria-label="كلمة السر الجديدة"></div>' +
+        '<div class="field"><input id="pNew2" type="password" placeholder="اكتب الجديدة تاني" aria-label="تأكيد كلمة السر الجديدة"></div>' +
+        '<button class="btn sm" id="pSave" type="button">حفظ</button><div class="err" id="pErr"></div></div>' +
+      '<div class="mrow static"><span class="mi">' + MI.size + '</span><span class="ml">حجم الخط</span><span class="mv" id="fsN">' + FS_LEVELS[fsLevel()].n + '</span></div>' +
+      '<div class="mpanel">' + fsSettingsHtml() + '</div>' +
+      meRow('rVoice', MI.vol, 'صوت الموبايل') +
+      '<div class="mpanel hidden" id="pVoice">' + voiceSettingsHtml() + '</div>' +
+      (canBio ? meRow('meBio', FP_ICO, 'الدخول بالبصمة', '<span class="tgl' + (bio ? ' on' : '') + '"><i></i></span>') : '') +
+      meRow('meShare', QR_ICO, 'شارك التطبيق') +
+    '</div>' +
+    '<button class="meout" id="meOut" type="button">' + MI.out + 'خروج</button>');
+  bg.querySelector('.sheet').classList.add('mesheet');
+  bg.querySelector('#meAv').onclick = mePhotoPick;
+  const tog = (rowId, panelId) => {
+    const r = bg.querySelector('#' + rowId), pn = bg.querySelector('#' + panelId);
+    r.onclick = () => { const open = pn.classList.toggle('hidden') === false; r.classList.toggle('open', open); if (open && panelId === 'pPass') $('pOld').focus(); };
+  };
+  tog('rPass', 'pPass'); tog('rVoice', 'pVoice');
   wireVoiceSettings(bg);
   wireFsSettings(bg);
   bg.querySelector('#meShare').onclick = () => shareApp();
@@ -840,8 +899,9 @@ $('btnMe').onclick = async () => {
   };
   const bb = bg.querySelector('#meBio');
   if (bb) bb.onclick = async () => {
-    if (bio) { ls(bioKey(u.name), null); bg.remove(); return toast('الدخول بالبصمة اتلغى على الموبايل ده', 'ok'); }
-    try { await bioEnroll(u.name, ls('wh_pass') || ''); ls('wh_bio_no_' + key(u.name), null); bg.remove(); toast('البصمة اتفعلت ✓', 'ok'); }
+    const t = bb.querySelector('.tgl');
+    if (bioOf(u.name)) { ls(bioKey(u.name), null); t.classList.remove('on'); return toast('الدخول بالبصمة اتلغى على الموبايل ده', 'ok'); }
+    try { await bioEnroll(u.name, ls('wh_pass') || ''); ls('wh_bio_no_' + key(u.name), null); t.classList.add('on'); toast('البصمة اتفعلت ✓', 'ok'); }
     catch (e) { toast(bioErr(e), 'bad'); }
   };
   bg.querySelector('#meOut').onclick = () => {
@@ -855,7 +915,7 @@ function fsSettingsHtml() {
   const i = fsLevel();
   return '<div class="fsbox"><div class="fsrow"><span class="fsa sm">أ</span>' +
     '<input type="range" id="fsR" min="0" max="6" step="1" value="' + i + '" aria-label="حجم الخط">' +
-    '<span class="fsa lgx">أ</span></div><div class="fsname" id="fsN">' + FS_LEVELS[i].n + '</div></div>';
+    '<span class="fsa lgx">أ</span></div></div>';
 }
 function wireFsSettings(bg) {
   const r = bg.querySelector('#fsR'); if (!r) return;
@@ -909,7 +969,7 @@ function voiceSettingsHtml() {
   return '<div class="field"><select id="vSel" class="sel" style="width:100%">' + vs.map(v => '<option value="' + esc(v.name) + '"' + (v.name === cur ? ' selected' : '') + '>' +
     esc(v.name) + (/EG/i.test(v.lang) ? ' (مصري)' : '') + '</option>').join('') + '</select></div>' +
     '<div class="field"><label>سرعة الكلام</label><input type="range" id="vRate" min="0.7" max="1.4" step="0.1" value="' + (Number(ls('wh_voice_rate')) || 1) + '" style="width:100%"></div>' +
-    '<button class="btn ghost block" id="vTest">جرّب الصوت</button>';
+    '<button class="btn sm ghost" id="vTest" type="button">جرّب الصوت</button>';
 }
 function wireVoiceSettings(bg) {
   const sel = bg.querySelector('#vSel'), rate = bg.querySelector('#vRate'), t = bg.querySelector('#vTest');
