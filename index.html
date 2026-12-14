@@ -328,6 +328,124 @@ applyFs(fsLevel());
   .qrbox svg { width: 100%; height: auto; display: block; }
   .qrurl { direction: ltr; font-size: calc(12px * var(--fs)); color: var(--mute); word-break: break-all; }
 
+  /* المخازن */
+  .btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btnrow .btn { flex: 1; }
+  .tabs.many .tab { min-width: 0; padding: 0 4px; font-size: calc(12px * var(--fs)); }
+  .btn.sm { white-space: nowrap; min-height: 38px; padding: 6px 14px; border-radius: 11px; font-size: calc(13px * var(--fs)); }
+  .hrow.wrap { flex-wrap: wrap; gap: 8px; }
+  .muted { color: var(--mute); font-size: calc(12px * var(--fs)); }
+  .drop { display: none; }
+  .stgrid { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 10px 0; }
+  .stc { background: #fff; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; border: 1.5px solid transparent; transition: border-color .15s, box-shadow .15s; }
+  .stc:hover { border-color: var(--blue); box-shadow: 0 6px 18px rgba(10,92,173,.10); }
+  .stc.off { opacity: .6; }
+  .stc-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .stc-h b { font-size: calc(16px * var(--fs)); }
+  .stc-k { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: calc(14px * var(--fs)); }
+  .stc-k small { display: block; font-size: calc(10px * var(--fs)); color: var(--mute); font-weight: 700; }
+  .stc-w { display: flex; flex-wrap: wrap; gap: 5px; }
+  .wchip { background: var(--blue-l); color: var(--blue-d); border-radius: 999px; padding: 2px 10px; font-size: calc(12px * var(--fs)); font-weight: 700; }
+  .wlist { max-height: 240px; overflow-y: auto; border: 1.5px solid var(--line); border-radius: 12px; padding: 2px 8px; }
+  .wrow, .field label.wrow { display: flex; align-items: center; color: var(--ink); font-size: inherit; margin: 0; gap: 10px; padding: 7px 2px; border-bottom: 1px solid var(--bg); cursor: pointer; font-weight: 700; }
+  .wrow:last-child { border-bottom: 0; }
+  .wrow input { width: 20px; height: 20px; accent-color: var(--blue); flex: none; }
+  .wrow small { display: block; font-size: calc(11px * var(--fs)); color: var(--warn); font-weight: 600; }
+  .itbar { display: flex; gap: 8px; margin: 10px 0 6px; flex-wrap: wrap; }
+  .itbar .search { flex: 1 1 220px; }
+  .itbar .sel { flex: 0 1 260px; min-height: 46px; }
+  .itbulk { display: flex; align-items: center; gap: 8px; background: var(--ok-l); border-radius: 12px; padding: 8px 10px; margin: 6px 0; flex-wrap: wrap; font-weight: 800; }
+  .itbulk .sel { flex: 1 1 160px; }
+  .itrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--bg); font-size: calc(13px * var(--fs)); }
+  .itrow label { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; cursor: pointer; }
+  .itrow input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--blue); flex: none; }
+  .itrow .sel { flex: 0 0 auto; max-width: 48%; min-height: 36px; font-size: calc(12px * var(--fs)); }
+  .itrow.ith { font-weight: 800; color: var(--mute); }
+  #itList { max-height: 60vh; overflow-y: auto; }
+  .sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 8px; }
+  .sgrid div { background: var(--blue-l); border-radius: 12px; padding: 8px; text-align: center; }
+  .sgrid b { display: block; font-size: calc(20px * var(--fs)); color: var(--blue-d); }
+  .sgrid span { font-size: calc(12px * var(--fs)); font-weight: 700; }
+
+  /* ===== الديسك توب: قايمة جانبية ومحتوى في النص وزراير بحجمها ===== */
+  @media (min-width: 900px) {
+    body { background: #E9EFF6; }
+    .topbar { padding: 10px 24px; }
+    .topbar .t { font-size: 18px; }
+    #home { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: auto auto 1fr; min-height: 100vh; }
+    #home > .topbar { grid-column: 1 / -1; }
+    #home > .hero { grid-column: 2; grid-row: 2; background: transparent; color: var(--ink); padding: 22px 32px 0; }
+    #home > .tabs { grid-column: 1; grid-row: 2 / span 2; flex-direction: column; gap: 4px; padding: 20px 12px; background: #fff; border-inline-end: 1px solid var(--line); overflow: visible; align-self: stretch; }
+    #home > .tabs.hidden { display: flex !important; }
+    #home > .pane { grid-column: 2; grid-row: 3; padding: 16px 32px 40px; width: 100%; max-width: 1280px; }
+    .tabs.many .tab, .tab { flex: none; min-width: 0; min-height: 46px; text-align: right; padding: 0 16px; border: 0; background: transparent; display: flex; align-items: center; justify-content: space-between; font-size: 15px; color: #355070; border-radius: 12px; }
+    .tab:hover { background: var(--blue-l); color: var(--blue-d); }
+    .tab.on { background: var(--blue); color: #fff; }
+    .hero .who b { font-size: 24px; color: var(--ink); }
+    .hero .who span { color: var(--mute); font-size: 13px; opacity: 1; }
+    .hero .ib { background: #fff; color: var(--blue); border: 1px solid var(--line); }
+    .hero .ib:hover { border-color: var(--blue); }
+    .hero .stats { max-width: 1216px; gap: 14px; margin-top: 14px; }
+    body:not(.tab-orders) .hero .stats { display: none; }
+    .stats div { background: #fff; color: var(--ink); border-radius: 14px; padding: 14px 18px; text-align: right; border: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+    .stats b { font-size: 28px; color: var(--blue-d); order: 2; }
+    .stats b.g { color: var(--ok); }
+    .stats span { font-size: 14px; font-weight: 700; color: var(--mute); }
+    .btn.block { width: auto; }
+    .btn { min-height: 44px; padding: 8px 22px; }
+    .btnrow .btn { flex: 0 0 auto; }
+    .pane .search { max-width: 520px; }
+    #pOrders .search { display: inline-flex; width: 420px; vertical-align: middle; }
+    #pOrders .chips { display: inline-flex; margin: 0 10px; vertical-align: middle; }
+    #pOrders #storeRow { margin: 0; }
+    #olist { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; margin-top: 14px; }
+    .ord { margin: 0; border: 1.5px solid var(--line); transition: border-color .15s, box-shadow .15s; }
+    .ord:hover { border-color: var(--blue); box-shadow: 0 6px 18px rgba(10,92,173,.10); }
+    .box { padding: 18px 20px; border: 1px solid var(--line); }
+    #pUpload .box, #pInv > .box:first-child { max-width: 900px; }
+    #pUpload .drop { display: flex; align-items: center; justify-content: center; margin-top: 14px; min-height: 110px; border: 2px dashed #9DB7D5; border-radius: 16px; background: #F6F9FD; color: var(--blue); font-weight: 800; font-size: 15px; cursor: pointer; transition: background .15s, border-color .15s; }
+    #pUpload .drop:hover, #pUpload .drop.on { background: var(--blue-l); border-color: var(--blue); }
+    #pInv .field { max-width: 220px; }
+    #invList { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+    .stgrid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .itrow .sel { max-width: 280px; }
+    /* شاشات الاعتماد والفاتورة والإنهاء: المحتوى في النص */
+    #appr > .ahead, #finish > .pane, #invoice > .pane, #appr > .pane { width: 100%; max-width: 1280px; margin: 0 auto; }
+    #appr > .ahead { border-radius: 0 0 16px 16px; padding: 14px 24px; }
+    #appr > .pane { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-content: start; padding: 18px 24px; }
+    #appr > .pane > * { grid-column: 2; margin: 0; }
+    #appr > .pane > .tblbox { grid-column: 1; grid-row: 1 / span 4; }
+    #appr .photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #appr .photos .ph { height: 150px; cursor: zoom-in; }
+    .tbl { font-size: 14px; }
+    .tbl th { font-size: 12.5px; padding: 10px; }
+    .tbl td { padding: 9px 10px; }
+    .tbl tbody tr:hover td { background: #F6F9FD; }
+    .foot { align-items: center; padding: 12px 24px; }
+    .foot > *, .foot .row { width: 100%; max-width: 1232px; }
+    #appr .foot { flex-direction: row; justify-content: center; }
+    #appr .foot > .btn, #appr .foot .row { width: auto; max-width: none; }
+    #appr .foot .row .btn, .foot .row .btn { flex: 0 0 auto; min-width: 170px; }
+    #finish .foot .row { justify-content: flex-start; }
+    .inv { max-width: 900px; margin: 14px auto; }
+    #invoice .pane > .noprint { max-width: 900px; margin: 0 auto; justify-content: flex-start; }
+    #invoice .pane > .noprint .btn { flex: 0 0 auto !important; }
+    /* شاشة الدخول */
+    #login .pane { max-width: 980px; padding-top: 24px; }
+    .people { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+    .pp:hover { border-color: var(--blue); }
+    #login .btn.block { display: inline-flex; margin-inline-end: 8px; }
+    /* النوافذ في النص بدل ما تطلع من تحت */
+    .sheet-bg { align-items: center; }
+    .sheet { border-radius: 18px; max-width: 560px; padding: 20px 22px; }
+    .sheet .btn.block { width: 100%; }
+    .mehead { border-radius: 18px 18px 0 0; margin: 0 -22px; }
+    #toast { bottom: 28px; }
+  }
+  @media (min-width: 1400px) {
+    #home { grid-template-columns: 260px minmax(0, 1fr); }
+  }
+
   @media print {
     :root { --fs: 1 !important; }
     body { background: #fff; }
@@ -432,12 +550,38 @@ applyFs(fsLevel());
   <div class="pane hidden" id="pUpload">
     <div class="box">
       <h3>رفع ملف الطلبات (إكسل)</h3>
-      <div class="note">الملف فيه 4 أعمدة: <b>الفرع</b> · <b>المخزن</b> · <b>اسم الصنف</b> · <b>الكمية</b>. الأصناف بتظهر للموظف بنفس ترتيب الملف، وكل فرع + مخزن بيبقى طلبية لوحده. اسم الصنف لازم يبقى زي اسمه في نسخة المخزن بالظبط.</div>
-      <button class="btn block" id="btnPick" style="margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>اختار ملف الإكسل</button>
+      <div class="note">الملف فيه 3 أعمدة: <b>الفرع</b> · <b>اسم الصنف</b> · <b>الكمية</b>. كل صنف بيروح لمخزنه لوحده (من "مخزن كل صنف" في المخازن)، وكل فرع + مخزن بيبقى طلبية لوحده بنفس ترتيب الملف. عمود <b>المخزن</b> اختياري لو عايز تحدده بإيدك. اسم الصنف لازم يبقى زي اسمه في نسخة المخزن بالظبط.</div>
+      <div class="drop" id="drop">اسحب ملف الإكسل وارميه هنا</div>
+      <div class="btnrow" style="margin-top:12px"><button class="btn block" id="btnPick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>اختار ملف الإكسل</button>
       <input type="file" id="xfile" accept=".xlsx,.xls,.csv" class="hidden">
-      <button class="btn ghost block" id="btnSyncCat" style="margin-top:8px">تحديث أصناف نسخة المخزن من البرنامج</button>
+      <button class="btn ghost block" id="btnSyncCat">تحديث أصناف نسخة المخزن من البرنامج</button></div>
     </div>
     <div id="upOut"></div>
+  </div>
+
+  <!-- المخازن -->
+  <div class="pane hidden" id="pStores">
+    <div class="box">
+      <div class="hrow wrap"><h3 style="margin:0">المخازن وأمناءها وعمالها</h3>
+        <div class="btnrow"><button class="btn sm" id="stAdd">+ مخزن جديد</button><button class="btn ghost sm" id="stPerson">+ موظف جديد</button></div></div>
+      <div class="note">كل مخزن ليه <b>أمين مخزن</b> (المشرف - بيتابع طلبيات مخزنه كلها) و<b>عمال</b> بيحضّروا. العامل بيشوف طلبيات مخزنه بس.</div>
+      <label class="search" style="margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="stQ" type="search" placeholder="ابحث باسم المخزن أو الأمين أو العامل" aria-label="بحث في المخازن"></label>
+    </div>
+    <div id="stList" class="stgrid"><div class="empty"><div class="spin"></div>بنجيب المخازن...</div></div>
+    <div class="box">
+      <div class="hrow wrap"><h3 style="margin:0">مخزن كل صنف</h3><span class="note" id="itSum"></span></div>
+      <div class="note">كل صنف ليه مخزن ثابت، وملف الطلبات بيتقسم على المخازن لوحده. اختار الأصناف وانقلها لمخزن، أو ارفع إكسل فيه (اسم الصنف + المخزن).</div>
+      <div class="itbar">
+        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="itQ" type="search" placeholder="ابحث باسم الصنف" aria-label="ابحث باسم الصنف"></label>
+        <select class="sel" id="itStore" aria-label="المخزن"></select>
+      </div>
+      <div class="itbulk hidden" id="itBulk"><span id="itSel">0 محدد</span><select class="sel" id="itTo" aria-label="انقل لمخزن"></select><button class="btn sm ok" id="itMove">انقل المحدد</button></div>
+      <div id="itList"></div>
+      <div class="btnrow" style="margin-top:10px"><button class="btn ghost sm" id="itXls">رفع إكسل (اسم الصنف + المخزن)</button><button class="btn ghost sm" id="itImport">استيراد من شيت جوجل</button></div>
+      <input type="file" id="itFile" class="hidden" accept=".xlsx,.xls,.csv">
+    </div>
   </div>
 
   <!-- الفواتير -->
@@ -527,7 +671,7 @@ applyFs(fsLevel());
   </div>
   <div class="pane" style="flex:1">
     <div class="photos" id="aPhotos"></div>
-    <div class="box" style="padding:0;overflow:hidden">
+    <div class="box tblbox" style="padding:0;overflow:hidden">
       <table class="tbl"><thead><tr><th>#</th><th>الصنف</th><th class="c">مطلوب</th><th class="c">محضّر</th><th class="c">المعتمد</th></tr></thead><tbody id="aRows"></tbody></table>
     </div>
     <div class="box hidden" id="aPNote"></div>
@@ -817,14 +961,16 @@ function paintMe() {
 function afterLogin(u) {
   st.user = u; ls('wh_user', JSON.stringify(u));
   paintMe();
-  $('hello').textContent = 'أهلاً، ' + (u.name || '');
+  $('hello').textContent = 'أهلاً، ' + (u.name || '') + ((u.keeperOf || []).length ? ' · أمين مخزن ' + u.keeperOf.join(' و') : (u.workOf || []).length ? ' · ' + u.workOf.join(' و') : '');
   const tabs = [];
   if (u.prep) tabs.push(['prep', 'التحضير']);
   if (u.approve) tabs.push(['appr', 'الاعتماد']);
   if (u.upload) tabs.push(['up', 'رفع طلبات']);
   if (u.approve || u.upload) tabs.push(['inv', 'الفواتير']);
+  if (u.admin) tabs.push(['st', 'المخازن']);
   $('tabs').innerHTML = tabs.map(t => '<button class="tab" data-t="' + t[0] + '">' + t[1] + '<span class="n hidden" id="n_' + t[0] + '"></span></button>').join('');
   $('tabs').classList.toggle('hidden', tabs.length < 2);
+  $('tabs').classList.toggle('many', tabs.length >= 5);
   loadLogo();
   setTab(ls('wh_tab') && tabs.some(t => t[0] === ls('wh_tab')) ? ls('wh_tab') : tabs[0][0]);
   show('home');
@@ -1008,7 +1154,10 @@ function setTab(t) {
   $('pOrders').classList.toggle('hidden', !(t === 'prep' || t === 'appr'));
   $('pUpload').classList.toggle('hidden', t !== 'up');
   $('pInv').classList.toggle('hidden', t !== 'inv');
-  $('hTitle').textContent = { prep: 'طلبيات التحضير', appr: 'مستني الاعتماد', up: 'رفع طلبات جديدة', inv: 'الفواتير' }[t];
+  $('pStores').classList.toggle('hidden', t !== 'st');
+  $('hTitle').textContent = { prep: 'طلبيات التحضير', appr: 'مستني الاعتماد', up: 'رفع طلبات جديدة', inv: 'الفواتير', st: 'المخازن' }[t];
+  document.body.classList.toggle('tab-orders', t === 'prep' || t === 'appr');
+  if (t === 'st') loadStores();
   st.filter = t === 'appr' ? ST.WAIT : '';
   if (t === 'inv' && !$('dFrom').value) { const d = new Date().toISOString().slice(0, 10); $('dFrom').value = d; $('dTo').value = d; }
   renderOrders();
@@ -1730,8 +1879,13 @@ $('btnSyncCat').onclick = async () => {
   try { await syncCatalog(true); $('chk').innerHTML = '<h3 style="color:var(--ok)">أصناف نسخة المخزن اتحدثت ✓</h3><div class="note">' + esc($('chkT') ? $('chkT').textContent : '') + '</div>'; }
   catch (err) { $('chk').innerHTML = '<div class="err">' + esc(arErr(err)) + '</div>'; }
 };
-$('xfile').addEventListener('change', async e => {
-  const f = e.target.files && e.target.files[0]; if (!f) return;
+$('xfile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) readOrders(f); });
+['dragenter', 'dragover'].forEach(ev => $('pUpload').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('on'); }));
+['dragleave', 'drop'].forEach(ev => $('pUpload').addEventListener(ev, e => { e.preventDefault(); if (ev === 'drop' || e.target === $('drop')) $('drop').classList.remove('on'); }));
+$('pUpload').addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) readOrders(f); });
+$('drop').onclick = () => $('btnPick').click();
+async function readOrders(f) {
+  if (!/\.(xlsx|xls|csv)$/i.test(f.name)) return toast('ده مش ملف إكسل', 'bad');
   const out = $('upOut');
   out.innerHTML = '<div class="box"><div class="spin"></div><div class="note" style="text-align:center">بنقرا الملف...</div></div>';
   try {
@@ -1741,7 +1895,7 @@ $('xfile').addEventListener('change', async e => {
     st.up = rows;
     await checkUpload(rows, f.name);
   } catch (err) { out.innerHTML = '<div class="box"><div class="err">' + esc(arErr(err)) + '</div></div>'; }
-});
+}
 // نلاقي سطر العناوين ونعرف كل عمود
 function parseRows(aoa) {
   let h = -1, col = null;
@@ -1750,9 +1904,9 @@ function parseRows(aoa) {
     const find = re => r.findIndex(x => re.test(x));
     const c = { branch: find(/فرع|المحل/), store: find(/مخزن/), name: find(/صنف/), qty: find(/كميه|كمية|عدد|الكم/) };
     if (c.name < 0) c.name = r.findIndex((x, j) => /اسم/.test(x) && j !== c.branch && j !== c.store);
-    if (c.branch >= 0 && c.store >= 0 && c.name >= 0 && c.qty >= 0) { h = i; col = c; }
+    if (c.branch >= 0 && c.name >= 0 && c.qty >= 0) { h = i; col = c; }
   }
-  if (h < 0) throw new Error('مش لاقي العناوين في أول سطر - لازم يبقى فيه: الفرع، المخزن، اسم الصنف، الكمية');
+  if (h < 0) throw new Error('مش لاقي العناوين في أول سطر - لازم يبقى فيه: الفرع، اسم الصنف، الكمية');
   const rows = [];
   let lastB = '', lastS = '';
   for (let i = h + 1; i < aoa.length; i++) {
@@ -1760,7 +1914,7 @@ function parseRows(aoa) {
     const name = String(r[col.name] ?? '').trim();
     if (!name) continue;
     // لو الفرع أو المخزن فاضي ناخد اللي فوقه (خلايا مدموجة)
-    const b = String(r[col.branch] ?? '').trim() || lastB, s = String(r[col.store] ?? '').trim() || lastS;
+    const b = String(r[col.branch] ?? '').trim() || lastB, s = col.store >= 0 ? (String(r[col.store] ?? '').trim() || lastS) : '';
     lastB = b; lastS = s;
     rows.push({ line: i + 1, branch: b, store: s, name: name, qty: num(r[col.qty]) });
   }
@@ -1788,15 +1942,13 @@ async function syncCatalog(force) {
 }
 async function checkUpload(rows, fname) {
   const out = $('upOut');
-  const bad = rows.filter(r => !r.branch || !r.store || !(r.qty > 0));
-  const groups = [];
-  rows.forEach(r => { const k = key(r.branch) + '|' + key(r.store); let g = groups.find(x => x.k === k); if (!g) { g = { k: k, branch: r.branch, store: r.store, n: 0 }; groups.push(g); } g.n++; });
-  const head = '<div class="box"><h3>' + esc(fname) + '</h3><div class="note">' + rows.length + ' سطر · ' + groups.length + ' طلبية</div>' +
-    groups.slice(0, 80).map(g => '<div class="grp"><span>' + esc(g.branch) + ' · ' + esc(g.store) + '</span><b>' + g.n + ' صنف</b></div>').join('') +
-    (groups.length > 80 ? '<div class="note">و ' + (groups.length - 80) + ' طلبية كمان</div>' : '') + '</div>';
+  const retry = '<button class="btn ghost" onclick="checkUpload(st.up, \'' + esc(fname).replace(/'/g, '') + '\')">جرّب تاني</button>';
+  const bad = rows.filter(r => !r.branch || !(r.qty > 0));
+  const branches = [...new Set(rows.map(r => key(r.branch)))].length;
+  const head = '<div class="box"><h3>' + esc(fname) + '</h3><div class="note">' + rows.length + ' سطر · ' + branches + ' فرع</div></div>';
   if (bad.length) {
     out.innerHTML = head + '<div class="box"><h3 style="color:var(--red)">فيه سطور ناقصة (' + bad.length + ')</h3>' +
-      bad.slice(0, 30).map(r => '<div class="miss">سطر ' + r.line + ': <b>' + esc(r.name) + '</b><div class="sg">' + (!r.branch ? 'الفرع فاضي · ' : '') + (!r.store ? 'المخزن فاضي · ' : '') + (!(r.qty > 0) ? 'الكمية فاضية أو صفر' : '') + '</div></div>').join('') +
+      bad.slice(0, 30).map(r => '<div class="miss">سطر ' + r.line + ': <b>' + esc(r.name) + '</b><div class="sg">' + (!r.branch ? 'الفرع فاضي · ' : '') + (!(r.qty > 0) ? 'الكمية فاضية أو صفر' : '') + '</div></div>').join('') +
       '<div class="note">صحّح السطور دي في الملف وارفعه تاني</div></div>';
     return;
   }
@@ -1804,17 +1956,21 @@ async function checkUpload(rows, fname) {
   out.innerHTML = head + '<div class="box" id="chk"><h3>بنراجع الأسماء على أصناف نسخة المخزن...</h3><div class="note" id="chkT">0 من ' + names.length + '</div><div class="bar2"><i id="chkB"></i></div></div>';
   // أول مرة (أو لو القايمة قديمة): نسحب كل أصناف نسخة المخزن من البرنامج
   try { if (!(await syncCatalog(false))) return; }
-  catch (err) { $('chk').innerHTML = '<div class="err">' + esc(arErr(err)) + '</div><button class="btn ghost block" onclick="checkUpload(st.up, \'' + esc(fname).replace(/'/g, '') + '\')">جرّب تاني</button>'; return; }
+  catch (err) { $('chk').innerHTML = '<div class="err">' + esc(arErr(err)) + '</div>' + retry; return; }
   $('chk').innerHTML = '<h3>بنراجع الأسماء على أصناف نسخة المخزن...</h3><div class="note" id="chkT">0 من ' + names.length + '</div><div class="bar2"><i id="chkB"></i></div>';
-  const missing = [];
+  const missing = [], smap = {};
+  let sd;
+  try { sd = st.sd = await api('whStores', {}); }
+  catch (err) { $('chk').innerHTML = '<div class="err">' + esc(arErr(err)) + '</div>' + retry; return; }
   for (let i = 0; i < names.length; i += 300) {
     const part = names.slice(i, i + 300);
     let r, tries = 0;
     for (;;) {
       try { r = await api('whCheckNames', { names: part }); break; }
-      catch (err) { if (++tries >= 3) { $('chk').innerHTML = '<div class="err">' + esc(arErr(err)) + '</div><button class="btn ghost block" onclick="checkUpload(st.up, \'' + esc(fname).replace(/'/g, '') + '\')">جرّب تاني</button>'; return; } await new Promise(ok => setTimeout(ok, 3000)); }
+      catch (err) { if (++tries >= 3) { $('chk').innerHTML = '<div class="err">' + esc(arErr(err)) + '</div>' + retry; return; } await new Promise(ok => setTimeout(ok, 3000)); }
     }
     (r.missing || []).forEach(m => missing.push(m));
+    Object.keys(r.stores || {}).forEach(n => { smap[key(n)] = r.stores[n]; });
     const d = Math.min(names.length, i + 300);
     $('chkT').textContent = d + ' من ' + names.length + (missing.length ? ' · ' + missing.length + ' اسم مش موجود' : '');
     $('chkB').style.width = Math.round(100 * d / names.length) + '%';
@@ -1825,17 +1981,256 @@ async function checkUpload(rows, fname) {
       '<div class="note">صحّح الأسماء دي في الملف (زي ما هي في البرنامج بالظبط) وارفعه تاني</div>';
     return;
   }
-  $('chk').innerHTML = '<h3 style="color:var(--ok)">كل الأسماء موجودة في نسخة المخزن ✓</h3><button class="btn ok block" id="btnUp">رفع ' + groups.length + ' طلبية</button>';
+  st.upMap = smap;
+  resolveUpload(rows, fname);
+}
+// كل سطر ياخد مخزنه: المكتوب في الملف (لو فيه) أو مخزن الصنف الثابت
+function resolveUpload(rows, fname) {
+  const sd = st.sd, smap = st.upMap || {};
+  const active = sd.stores.filter(s => s.active);
+  const find = n => active.find(s => key(s.name) === key(n));
+  const unknown = [], none = [];
+  rows.forEach(r => {
+    if (r.store) { const s = find(r.store); if (s) r.st = s.name; else if (!unknown.includes(r.store)) unknown.push(r.store); }
+    else { const s = smap[key(r.name)] && find(smap[key(r.name)]); if (s) r.st = s.name; else { r.st = ''; if (!none.some(n => key(n) === key(r.name))) none.push(r.name); } }
+  });
+  if (unknown.length) {
+    $('chk').innerHTML = '<h3 style="color:var(--red)">فيه مخازن في الملف مش متعرّفة</h3>' + unknown.map(u => '<div class="miss"><b>' + esc(u) + '</b></div>').join('') +
+      '<div class="note">صحّح اسم المخزن في الملف، أو امسح عمود المخزن خالص وكل صنف هيروح لمخزنه لوحده' + (st.user.admin ? '، أو عرّف المخزن من "المخازن"' : '') + '</div>';
+    return;
+  }
+  if (none.length) {
+    const can = st.user.admin || st.user.upload;
+    $('chk').innerHTML = '<h3 style="color:var(--warn)">فيه ' + none.length + ' صنف مالهوش مخزن لسه</h3><div class="note">اختار مخزن كل صنف مرة واحدة وبعد كده هيتعرف لوحده</div>' +
+      (can ? '<div class="itbulk"><span>كلهم في:</span><select class="sel" id="nAll">' + storeOpts('', 'اختار') + '</select></div>' : '') +
+      none.map((n, i) => '<div class="itrow"><span>' + esc(n) + '</span>' + (can ? '<select class="sel" data-i="' + i + '">' + storeOpts('', 'اختار المخزن') + '</select>' : '') + '</div>').join('') +
+      (can ? '<div class="err" id="nErr"></div><button class="btn ok" id="nSave" style="margin-top:8px">احفظ مخازنهم وكمّل</button>' : '<div class="note">كلم الحسابات يحددوا مخازنهم</div>');
+    if (!can) return;
+    $('nAll').onchange = e => $('chk').querySelectorAll('select[data-i]').forEach(x => { x.value = e.target.value; });
+    $('nSave').onclick = async () => {
+      const pairs = [...$('chk').querySelectorAll('select[data-i]')].map(x => ({ name: none[+x.dataset.i], store: x.value }));
+      if (pairs.some(p => !p.store)) return $('nErr').textContent = 'لسه فيه أصناف ما اخترتش مخزنها';
+      $('nSave').disabled = true; $('nSave').textContent = 'بيحفظ...';
+      try { await api('whItemStoreSet', { pairs: pairs }); pairs.forEach(p => { st.upMap[key(p.name)] = p.store; }); resolveUpload(rows, fname); }
+      catch (err) { $('nSave').disabled = false; $('nSave').textContent = 'احفظ مخازنهم وكمّل'; $('nErr').textContent = arErr(err); }
+    };
+    return;
+  }
+  const groups = [];
+  rows.forEach(r => { const k = key(r.branch) + '|' + key(r.st); let g = groups.find(x => x.k === k); if (!g) { g = { k: k, branch: r.branch, store: r.st, n: 0 }; groups.push(g); } g.n++; });
+  const byStore = {}; groups.forEach(g => { byStore[g.store] = (byStore[g.store] || 0) + 1; });
+  $('chk').innerHTML = '<h3 style="color:var(--ok)">كل الأصناف موجودة وليها مخازن ✓</h3>' +
+    '<div class="note">' + groups.length + ' طلبية على ' + Object.keys(byStore).length + ' مخزن</div>' +
+    '<div class="sgrid">' + Object.keys(byStore).map(s => '<div><b>' + byStore[s] + '</b><span>' + esc(s) + '</span></div>').join('') + '</div>' +
+    '<details style="margin-top:8px"><summary class="note" style="cursor:pointer">الطلبيات بالتفصيل</summary>' +
+    groups.map(g => '<div class="grp"><span>' + esc(g.branch) + ' · ' + esc(g.store) + '</span><b>' + g.n + ' صنف</b></div>').join('') + '</details>' +
+    '<button class="btn ok" id="btnUp" style="margin-top:10px">رفع ' + groups.length + ' طلبية</button>';
   $('btnUp').onclick = async () => {
     $('btnUp').disabled = true; $('btnUp').textContent = 'بيرفع...';
     try {
-      const r = await api('whUpload', { rows: rows.map(x => ({ branch: x.branch, store: x.store, name: x.name, qty: x.qty })) });
-      out.innerHTML = '<div class="box"><h3 style="color:var(--ok)">اترفعت ' + r.orders + ' طلبية (' + r.items + ' صنف) ✓</h3><div class="note">ظهرت للمحضّرين في المخازن</div></div>';
+      const r = await api('whUpload', { rows: rows.map(x => ({ branch: x.branch, store: x.store ? x.st : '', name: x.name, qty: x.qty })) });
+      $('upOut').innerHTML = '<div class="box"><h3 style="color:var(--ok)">اترفعت ' + r.orders + ' طلبية (' + r.items + ' صنف) ✓</h3><div class="note">ظهرت لعمال كل مخزن</div></div>';
       st.up = null;
       loadOrders(true);
     } catch (err) { $('btnUp').disabled = false; $('btnUp').textContent = 'رفع ' + groups.length + ' طلبية'; toast(arErr(err), 'bad'); }
   };
 }
+
+// =====================================================================
+// ===== المخازن: أمين المخزن والعمال ومخزن كل صنف =====
+// =====================================================================
+const BRANCH_ORDERS_SHEET = 'https://docs.google.com/spreadsheets/d/1p1q5oU72t9a0Jjt_TjgESh1UaS1NhIy7mMjXYxLHwzU/edit';
+st.sd = null; st.itSel = new Set(); st.itItems = [];
+async function loadStores(quiet) {
+  if (!quiet && !st.sd) $('stList').innerHTML = '<div class="empty"><div class="spin"></div>بنجيب المخازن...</div>';
+  try {
+    st.sd = await api('whStores', {});
+    renderStores();
+    fillItStores();
+    loadItems();
+  } catch (err) { $('stList').innerHTML = '<div class="empty">' + esc(arErr(err)) + '<br><br><button class="btn ghost" onclick="loadStores()">جرّب تاني</button></div>'; }
+}
+function personOf(n) { return ((st.sd && st.sd.people) || []).find(p => key(p.name) === key(n)) || { name: n }; }
+function renderStores() {
+  const d = st.sd; if (!d) return;
+  const q = key($('stQ').value);
+  const list = d.stores.filter(s => !q || key(s.name + ' ' + s.keeper + ' ' + s.workers.join(' ')).indexOf(q) >= 0)
+    .sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name, 'ar'));
+  $('itSum').textContent = (d.catalog ? d.catalog + ' صنف في نسخة المخزن · ' : '') + (d.unassigned ? d.unassigned + ' من غير مخزن' : 'كلهم ليهم مخازن ✓');
+  if (!list.length) { $('stList').innerHTML = '<div class="empty">' + (q ? 'مفيش مخزن كده' : 'لسه مفيش مخازن - دوس "مخزن جديد"') + '</div>'; return; }
+  $('stList').innerHTML = list.map(s => {
+    const kp = s.keeper ? personOf(s.keeper) : null;
+    return '<div class="stc' + (s.active ? '' : ' off') + '" data-code="' + esc(s.code) + '">' +
+      '<div class="stc-h"><b>' + esc(s.name) + '</b><span class="tag ' + (s.active ? 't-done' : 't-cancel') + '">' + (s.active ? s.items + ' صنف' : 'موقوف') + '</span></div>' +
+      '<div class="stc-k">' + (kp ? avatar(kp.name, kp.photo, 'sm') + '<span><small>أمين المخزن</small>' + esc(kp.name) + '</span>' : '<span class="muted">من غير أمين مخزن</span>') + '</div>' +
+      '<div class="stc-w">' + (s.workers.length ? s.workers.map(w => '<span class="wchip">' + esc(w) + '</span>').join('') : '<span class="muted">مفيش عمال لسه</span>') + '</div>' +
+      '</div>';
+  }).join('');
+}
+$('stQ').addEventListener('input', renderStores);
+$('stList').addEventListener('click', e => { const c = e.target.closest('.stc'); if (c) storeSheet(st.sd.stores.find(s => s.code === c.dataset.code)); });
+$('stAdd').onclick = () => storeSheet(null);
+function storeSheet(s) {
+  const isNew = !s; s = s || { code: '', name: '', keeper: '', workers: [], active: true, note: '' };
+  const people = (st.sd.people || []).filter(p => p.active || key(p.name) === key(s.keeper) || s.workers.some(w => key(w) === key(p.name)));
+  const opt = (n, sel) => '<option value="' + esc(n) + '"' + (sel ? ' selected' : '') + '>' + esc(n) + '</option>';
+  const other = name => st.sd.stores.filter(x => x.code !== s.code && x.workers.some(w => key(w) === key(name))).map(x => x.name);
+  const bg = sheet('<h3>' + (isNew ? 'مخزن جديد' : 'تعديل مخزن ' + esc(s.name)) + '</h3>' +
+    '<div class="field"><label for="sName">اسم المخزن</label><input id="sName" value="' + esc(s.name) + '" placeholder="مثلاً: زيوت"></div>' +
+    '<div class="field"><label for="sKeeper">أمين المخزن (المشرف)</label><select id="sKeeper"><option value="">- من غير أمين -</option>' + people.map(p => opt(p.name, key(p.name) === key(s.keeper))).join('') + '</select></div>' +
+    '<div class="field"><label>العمال اللي بيحضّروا في المخزن ده</label>' +
+    '<input id="sWq" type="search" placeholder="ابحث عن موظف" style="margin-bottom:6px">' +
+    '<div class="wlist" id="sW">' + people.map(p => { const o = other(p.name); return '<label class="wrow"><input type="checkbox" value="' + esc(p.name) + '"' + (s.workers.some(w => key(w) === key(p.name)) ? ' checked' : '') + '>' +
+      avatar(p.name, p.photo, 'sm') + '<span>' + esc(p.name) + (o.length ? '<small>بيشتغل كمان في: ' + esc(o.join('، ')) + '</small>' : '') + '</span></label>'; }).join('') + '</div>' +
+    '<button class="btn ghost sm" id="sNewP" type="button" style="margin-top:6px">+ موظف جديد مش في القايمة</button></div>' +
+    '<label class="wrow" style="border:0"><input type="checkbox" id="sAct"' + (s.active ? ' checked' : '') + '><span>المخزن شغال</span></label>' +
+    '<div class="field"><label for="sNote">ملاحظة</label><input id="sNote" value="' + esc(s.note || '') + '"></div>' +
+    '<div class="err" id="sErr"></div><div class="btnrow"><button class="btn ok" id="sSave">حفظ</button><button class="btn ghost" id="sX">إلغاء</button></div>');
+  const q = bg.querySelector('#sWq');
+  q.addEventListener('input', () => { const k = key(q.value); bg.querySelectorAll('#sW .wrow').forEach(r => r.classList.toggle('hidden', !!k && key(r.textContent).indexOf(k) < 0)); });
+  bg.querySelector('#sX').onclick = () => bg.remove();
+  bg.querySelector('#sNewP').onclick = () => personSheet(bg.querySelector('#sName').value.trim() || s.name, () => { bg.remove(); });
+  const save = async merge => {
+    const b = bg.querySelector('#sSave'); bg.querySelector('#sErr').textContent = '';
+    const body = { store: { code: s.code, name: bg.querySelector('#sName').value.trim(), keeper: bg.querySelector('#sKeeper').value,
+      workers: [...bg.querySelectorAll('#sW input:checked')].map(x => x.value), active: bg.querySelector('#sAct').checked, note: bg.querySelector('#sNote').value.trim() }, merge: !!merge };
+    if (!body.store.name) return bg.querySelector('#sErr').textContent = 'اكتب اسم المخزن';
+    b.disabled = true; b.textContent = 'بيحفظ...';
+    try {
+      const r = await api('whStoreSave', body);
+      bg.remove(); toast(r.merged ? 'المخزنين اتدمجوا في ' + r.merged + ' ✓' : 'اتحفظ ✓', 'ok'); loadStores(true);
+    } catch (err) {
+      b.disabled = false; b.textContent = 'حفظ';
+      if (/تدمجهم/.test(err.message)) {
+        bg.querySelector('#sErr').innerHTML = esc(err.message) + '<br><button class="btn danger sm" id="sMerge" style="margin-top:6px">ادمجهم (الطلبيات والأصناف تروح للمخزن التاني)</button>';
+        bg.querySelector('#sMerge').onclick = () => save(true);
+      } else bg.querySelector('#sErr').textContent = arErr(err);
+    }
+  };
+  bg.querySelector('#sSave').onclick = () => save(false);
+  if (isNew) setTimeout(() => bg.querySelector('#sName').focus(), 60);
+}
+$('stPerson').onclick = () => personSheet('');
+// موظف جديد (عامل مخزن): اسم + كلمة سر، ولو اخترت مخزن يتضاف عامل فيه
+function personSheet(storeName, done) {
+  const stores = (st.sd.stores || []).filter(s => s.active);
+  const bg = sheet('<h3>موظف جديد</h3><div class="sub">بيدخل التطبيق باسمه وكلمة السر دي، وبيحضّر طلبيات المخزن اللي هتختاره</div>' +
+    '<div class="field"><label for="pName">الاسم</label><input id="pName" placeholder="الاسم زي ما هيظهر في شاشة الدخول"></div>' +
+    '<div class="field"><label for="pPass">كلمة السر (4 أرقام على الأقل)</label><input id="pPass" inputmode="numeric" autocomplete="new-password"></div>' +
+    '<div class="field"><label for="pStore">يشتغل عامل في مخزن</label><select id="pStore"><option value="">- بعدين -</option>' +
+    stores.map(s => '<option' + (key(s.name) === key(storeName) ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select></div>' +
+    '<div class="err" id="pErr"></div><div class="btnrow"><button class="btn ok" id="pSave">إضافة</button><button class="btn ghost" id="pX">إلغاء</button></div>');
+  bg.querySelector('#pX').onclick = () => bg.remove();
+  bg.querySelector('#pSave').onclick = async () => {
+    const b = bg.querySelector('#pSave'), name = bg.querySelector('#pName').value.trim(), pass = bg.querySelector('#pPass').value.trim(), sn = bg.querySelector('#pStore').value;
+    bg.querySelector('#pErr').textContent = '';
+    b.disabled = true; b.textContent = 'بيضيف...';
+    try {
+      await api('whPersonAdd', { name: name, pass: pass });
+      const s = stores.find(x => x.name === sn);
+      if (s) await api('whStoreSave', { store: { code: s.code, name: s.name, keeper: s.keeper, workers: s.workers.concat([name]), active: s.active, note: s.note } });
+      bg.remove(); if (done) done();
+      toast('اتضاف ' + name + (s ? ' في ' + s.name : '') + ' ✓', 'ok'); loadStores(true);
+    } catch (err) { b.disabled = false; b.textContent = 'إضافة'; bg.querySelector('#pErr').textContent = arErr(err); }
+  };
+  setTimeout(() => bg.querySelector('#pName').focus(), 60);
+}
+
+// ---------- مخزن كل صنف ----------
+function storeOpts(cur, empty) {
+  return (empty ? '<option value="">' + esc(empty) + '</option>' : '') + ((st.sd && st.sd.stores) || []).filter(s => s.active || s.name === cur)
+    .map(s => '<option value="' + esc(s.name) + '"' + (s.name === cur ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('');
+}
+function fillItStores() {
+  const cur = $('itStore').value || '__none';
+  $('itStore').innerHTML = '<option value="__none">الأصناف اللي مالهاش مخزن</option><option value="">كل الأصناف</option>' + storeOpts('', '').replace(/^<option value=""><\/option>/, '');
+  $('itStore').value = [...$('itStore').options].some(o => o.value === cur) ? cur : '__none';
+  $('itTo').innerHTML = storeOpts('', 'اختار المخزن');
+}
+let itT = null;
+$('itQ').addEventListener('input', () => { clearTimeout(itT); itT = setTimeout(loadItems, 350); });
+$('itStore').onchange = loadItems;
+async function loadItems() {
+  const v = $('itStore').value;
+  $('itList').innerHTML = '<div class="empty"><div class="spin"></div></div>';
+  try {
+    const r = await api('whItemStoreFind', { q: $('itQ').value, none: v === '__none', store: v === '__none' ? '' : v });
+    st.itItems = r.items || []; st.itSel.clear();
+    renderItems(r.total);
+  } catch (err) { $('itList').innerHTML = '<div class="empty">' + esc(arErr(err)) + '</div>'; }
+}
+function renderItems(total) {
+  const list = st.itItems;
+  if (!list.length) { $('itList').innerHTML = '<div class="empty">' + ($('itStore').value === '__none' && !$('itQ').value ? 'كل الأصناف ليها مخازن ✓' : 'مفيش أصناف هنا') + '</div>'; paintSel(); return; }
+  $('itList').innerHTML = '<div class="itrow ith"><label><input type="checkbox" id="itAll"> الكل</label><span>' + (total > list.length ? 'أول ' + list.length + ' من ' + total + ' - دوّر علشان تضيّق' : list.length + ' صنف') + '</span></div>' +
+    list.map((it, i) => '<div class="itrow"><label><input type="checkbox" data-i="' + i + '"><span>' + esc(it.name) + '</span></label>' +
+      '<select class="sel" data-i="' + i + '" aria-label="مخزن الصنف">' + storeOpts(it.store, '- من غير مخزن -') + '</select></div>').join('');
+  paintSel();
+}
+function paintSel() { $('itBulk').classList.toggle('hidden', !st.itSel.size); $('itSel').textContent = st.itSel.size + ' محدد'; }
+$('itList').addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'itAll') { $('itList').querySelectorAll('input[data-i]').forEach(x => { x.checked = t.checked; if (t.checked) st.itSel.add(+x.dataset.i); else st.itSel.delete(+x.dataset.i); }); return paintSel(); }
+  if (t.type === 'checkbox') { if (t.checked) st.itSel.add(+t.dataset.i); else st.itSel.delete(+t.dataset.i); return paintSel(); }
+  if (t.tagName === 'SELECT') {
+    const it = st.itItems[+t.dataset.i]; const old = it.store;
+    t.disabled = true;
+    try { await api('whItemStoreSet', { pairs: [{ name: it.name, store: t.value }] }); it.store = t.value; toast('اتحفظ ✓', 'ok'); refreshCounts(); }
+    catch (err) { t.value = old; toast(arErr(err), 'bad'); }
+    t.disabled = false;
+  }
+});
+$('itMove').onclick = async () => {
+  const to = $('itTo').value; if (!to) return toast('اختار المخزن الأول', 'bad');
+  const pairs = [...st.itSel].map(i => ({ name: st.itItems[i].name, store: to }));
+  $('itMove').disabled = true;
+  try { await api('whItemStoreSet', { pairs: pairs }); toast(pairs.length + ' صنف اتنقلوا لـ ' + to + ' ✓', 'ok'); loadItems(); refreshCounts(); }
+  catch (err) { toast(arErr(err), 'bad'); }
+  $('itMove').disabled = false;
+};
+async function refreshCounts() { try { st.sd = await api('whStores', {}); renderStores(); } catch (e) {} }
+// إكسل: اسم الصنف + المخزن
+$('itXls').onclick = () => { $('itFile').value = ''; $('itFile').click(); };
+$('itFile').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  try {
+    await loadXlsx();
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+    const pairs = [], seen = {};
+    wb.SheetNames.forEach(sn => {
+      const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '' });
+      let h = -1, cn = -1, cs = -1;
+      for (let i = 0; i < Math.min(aoa.length, 8) && h < 0; i++) {
+        const r = aoa[i].map(x => key(x));
+        cs = r.findIndex(x => /مخزن|store/.test(x)); cn = r.findIndex(x => /اسم الصنف|product/.test(x));
+        if (cn < 0) cn = r.findIndex(x => /صنف/.test(x) && !/كود/.test(x));
+        if (cs >= 0 && cn >= 0) h = i;
+      }
+      if (h < 0) return;
+      for (let i = h + 1; i < aoa.length; i++) { const n = String(aoa[i][cn] ?? '').trim(), s = String(aoa[i][cs] ?? '').trim(); if (n && s && !seen[key(n)]) { seen[key(n)] = 1; pairs.push({ name: n, store: s }); } }
+    });
+    if (!pairs.length) throw new Error('مش لاقي عمودين: اسم الصنف والمخزن');
+    const names = [...new Set(pairs.map(p => p.store))];
+    const unknown = names.filter(n => !st.sd.stores.some(s => key(s.name) === key(n)));
+    if (unknown.length) throw new Error('المخازن دي مش متعرّفة - عرّفها الأول: ' + unknown.slice(0, 8).join('، '));
+    toast('بيحفظ ' + pairs.length + ' صنف...');
+    for (let i = 0; i < pairs.length; i += 2000) await api('whItemStoreSet', { pairs: pairs.slice(i, i + 2000) });
+    toast(pairs.length + ' صنف اتحددت مخازنهم ✓', 'ok'); loadStores(true);
+  } catch (err) { toast(arErr(err), 'bad'); }
+});
+$('itImport').onclick = () => {
+  const bg = sheet('<h3>استيراد من شيت جوجل</h3><div class="sub">أي شيت فيه عمود اسم الصنف (أو Product_Link) وعمود المخزن (أو STORE). المخازن الجديدة بتتعمل لوحدها، وكل صنف بياخد مخزنه.</div>' +
+    '<div class="field"><label for="imUrl">رابط الشيت</label><input id="imUrl" dir="ltr" value="' + esc(BRANCH_ORDERS_SHEET) + '"></div>' +
+    '<div class="err" id="imErr"></div><div class="btnrow"><button class="btn ok" id="imGo">استيراد</button><button class="btn ghost" id="imX">إلغاء</button></div>');
+  bg.querySelector('#imX').onclick = () => bg.remove();
+  bg.querySelector('#imGo').onclick = async () => {
+    const b = bg.querySelector('#imGo'); b.disabled = true; b.textContent = 'بيستورد... (ممكن ياخد دقيقة)';
+    try {
+      const r = await api('whImport', { url: bg.querySelector('#imUrl').value.trim() });
+      bg.remove(); toast(r.items + ' صنف في ' + r.stores + ' مخزن' + (r.newStores ? ' (' + r.newStores + ' مخزن جديد)' : '') + ' ✓', 'ok'); loadStores(true);
+    } catch (err) { b.disabled = false; b.textContent = 'استيراد'; bg.querySelector('#imErr').textContent = arErr(err); }
+  };
+};
 
 // ---------- التثبيت على الموبايل ----------
 let installEvt = null;
