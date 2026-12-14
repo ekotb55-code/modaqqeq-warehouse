@@ -159,6 +159,22 @@ applyFs(fsLevel());
   #prep.flashbad .veil { background: rgba(185,28,28,.45); }
   #prep.done .veil { background: rgba(21,128,61,.6); }
   #prep.nocam .bgcam { display: none; }
+  /* مربع المسح: الكاميرا بتقرا الباركود اللي جوّاه بس */
+  .scanarea { flex: 1 1 auto; min-height: 130px; position: relative; }
+  .scanbox { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(86%, 380px); height: min(170px, calc(100% - 8px)); border-radius: 14px; border: 2px solid rgba(255,255,255,.5); pointer-events: none; overflow: hidden; transition: border-color .15s, background-color .15s; }
+  .scanbox i { position: absolute; width: 26px; height: 26px; border: 0 solid #fff; filter: drop-shadow(0 0 2px rgba(0,0,0,.5)); }
+  .scanbox .k1 { top: -2px; right: -2px; border-top-width: 5px; border-right-width: 5px; border-top-right-radius: 14px; }
+  .scanbox .k2 { top: -2px; left: -2px; border-top-width: 5px; border-left-width: 5px; border-top-left-radius: 14px; }
+  .scanbox .k3 { bottom: -2px; right: -2px; border-bottom-width: 5px; border-right-width: 5px; border-bottom-right-radius: 14px; }
+  .scanbox .k4 { bottom: -2px; left: -2px; border-bottom-width: 5px; border-left-width: 5px; border-bottom-left-radius: 14px; }
+  .scanbox .sl { position: absolute; left: 7%; right: 7%; top: 12%; height: 2px; border-radius: 2px; background: #EF4444; box-shadow: 0 0 8px 1px #EF4444; animation: scanl 1.6s ease-in-out infinite alternate; }
+  @keyframes scanl { from { top: 12%; } to { top: 86%; } }
+  #prep.flash .scanbox { border-color: #22C55E; background-color: rgba(34,197,94,.22); }
+  #prep.flash .scanbox i { border-color: #22C55E; }
+  #prep.flashbad .scanbox { border-color: #EF4444; background-color: rgba(239,68,68,.22); }
+  #prep.flashbad .scanbox i { border-color: #EF4444; }
+  #prep.flash .scanbox .sl, #prep.flashbad .scanbox .sl { opacity: 0; }
+  #prep.nocam .scanbox, #prep.done .scanbox { visibility: hidden; }
   #prep.nocam .veil { background: #EEF3F9; backdrop-filter: none; }
   .ptop { position: relative; z-index: 2; background: rgba(255,255,255,.94); padding: calc(env(safe-area-inset-top) + 6px) 8px 0; }
   .prow { display: flex; align-items: center; gap: 6px; padding-bottom: 6px; }
@@ -635,7 +651,7 @@ applyFs(fsLevel());
   <div class="pbody" id="pbody">
     <div class="backnote hidden" id="backNote"></div>
     <div class="last" id="last"><div class="h">الكاميرا شغالة</div><div class="nm">قرّب باركود أول قطعة</div></div>
-    <div style="flex:1"></div>
+    <div class="scanarea"><div class="scanbox" id="scanBox"><i class="k1"></i><i class="k2"></i><i class="k3"></i><i class="k4"></i><b class="sl"></b></div></div>
     <div id="ilist"></div>
     <div id="curBox"></div>
   </div>
@@ -826,25 +842,103 @@ function pickVoice() {
   arVoice = vs.find(v => v.name === saved) || vs.find(v => /^ar[-_]EG/i.test(v.lang)) || vs.find(v => /^ar/i.test(v.lang)) || null;
 }
 // الأرقام بالمصري (علشان النطق يبقى "تلاتة" مش "ثلاثة")
+const AR_ONE = ['صِفر', 'واحِد', 'اتْنين', 'تَلاتَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة', 'تَمانْيَة', 'تِسْعَة', 'عَشَرَة',
+  'حِداشَر', 'اتْناشَر', 'تَلَتّاشَر', 'أَرْبَعْتاشَر', 'خَمَسْتاشَر', 'سِتّاشَر', 'سَبَعْتاشَر', 'تَمَنْتاشَر', 'تِسَعْتاشَر'];
+const AR_TEN = ['', '', 'عِشْرين', 'تَلاتين', 'أَرْبِعين', 'خَمْسين', 'سِتّين', 'سَبْعين', 'تَمانين', 'تِسْعين'];
+const AR_HUN = ['', 'مِيَّة', 'مِيتين', 'تُلْتُمِيَّة', 'رُبْعُمِيَّة', 'خُمْسُمِيَّة', 'سُتُّمِيَّة', 'سُبْعُمِيَّة', 'تُمْنُمِيَّة', 'تُسْعُمِيَّة'];
+// العدد قبل جمع (تلات حتت، خمس ساعات)
+const AR_FEW = ['', '', '', 'تَلات', 'أَرْبَع', 'خَمَس', 'سِت', 'سَبَع', 'تَمَن', 'تِسَع', 'عَشَر'];
 function numAr(n) {
-  n = Number(n) || 0;
-  const one = ['صِفر', 'واحِد', 'اتْنين', 'تَلاتَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة', 'تَمانْيَة', 'تِسْعَة', 'عَشَرَة',
-    'حِداشَر', 'اتْناشَر', 'تَلَتّاشَر', 'أَرْبَعْتاشَر', 'خَمَسْتاشَر', 'سِتّاشَر', 'سَبَعْتاشَر', 'تَمَنْتاشَر', 'تِسَعْتاشَر'];
-  const ten = ['', '', 'عِشْرين', 'تَلاتين', 'أَرْبِعين', 'خَمْسين', 'سِتّين', 'سَبْعين', 'تَمانين', 'تِسْعين'];
-  if (n < 20) return one[n];
-  if (n < 100) return (n % 10 ? one[n % 10] + ' وْ ' : '') + ten[Math.floor(n / 10)];
-  if (n === 100) return 'مِيَّة';
+  n = Math.floor(Number(n) || 0);
+  if (n < 0) return 'سالِب ' + numAr(-n);
+  if (n < 20) return AR_ONE[n];
+  if (n < 100) return (n % 10 ? AR_ONE[n % 10] + ' وْ ' : '') + AR_TEN[Math.floor(n / 10)];
+  if (n < 1000) { const r = n % 100; return AR_HUN[Math.floor(n / 100)] + (r ? ' وْ ' + numAr(r) : ''); }
+  if (n < 100000) {
+    const t = Math.floor(n / 1000), r = n % 1000;
+    const th = t === 1 ? 'أَلْف' : t === 2 ? 'أَلْفين' : t <= 10 ? AR_FEW[t] + ' تالاف' : numAr(t) + ' أَلْف';
+    return th + (r ? ' وْ ' + numAr(r) : '');
+  }
   return String(n);
 }
+// الوحدات: إزاي تتقري بعد الرقم. one = لما الرقم 1 (لتر بس)، two = المثنى، few = الجمع بعد 3-10
+const AR_UNITS = [
+  [/^(مل|ملي|مللي|ملل|ml)$/i, { w: 'مِلّي' }],
+  [/^(لتر|لت|ل|لترات|liter|l|lt)$/i, { w: 'لِتْر', two: 'اتْنين لِتْر' }],
+  [/^(جرام|جم|جرامات|جر|غرام|gm|g|gr)$/i, { w: 'جِرام' }],
+  [/^(كيلو|كجم|كج|كيلوجرام|كيلوجرام|kg)$/i, { w: 'كيلو' }],
+  [/^(سم|سنتي|cm)$/i, { w: 'سانْتي' }],
+  [/^(متر|م)$/i, { w: 'مِتْر', two: 'مِتْرين', few: 'أَمْتار' }],
+  [/^(قطعة|قطعه|قطع|ق|حبة|حبه|حبات)$/i, { w: 'قِطْعَة', two: 'قِطْعِتين', few: 'قِطَع' }],
+  [/^(ساعة|ساعه|ساعات)$/i, { w: 'ساعَة', two: 'ساعْتين', few: 'ساعات' }],
+  [/^(كيس|اكياس|أكياس)$/i, { w: 'كيس', two: 'كيسين', few: 'أَكْياس' }],
+  [/^(بكرة|بكره|بكر)$/i, { w: 'بَكَرَة', two: 'بَكَرْتين', few: 'بَكَر' }],
+  [/^(منديل|مناديل)$/i, { w: 'مَنْديل', two: 'مَنْديلين', few: 'مَناديل' }],
+  [/^(ورقة|ورقه|ورق)$/i, { w: 'وَرَقَة', two: 'وَرَقْتين', few: 'وَرَقات' }],
+  [/^(حفاضة|حفاضه|حفاضات)$/i, { w: 'حَفّاضَة', two: 'حَفّاضْتين', few: 'حَفّاضات' }]
+];
+function unitAr(n, frac, word) {
+  const u = AR_UNITS.find(x => x[0].test(word));
+  const d = u ? u[1] : { w: word };
+  const half = frac === '5' ? ' وْ نُص' : frac === '25' ? ' وْ رُبْع' : frac === '75' ? ' إلّا رُبْع' : '';
+  if (n === 0 && half) return (frac === '75' ? 'تَلات تِرْباع' : frac === '25' ? 'رُبْع' : 'نُص') + ' ' + d.w;
+  if (frac && !half) return numAr(n) + ' فاصْلَة ' + frac.split('').map(c => AR_ONE[+c]).join(' ') + ' ' + d.w;
+  if (frac === '75') n += 1;
+  let s;
+  if (n === 1) s = d.w;
+  else if (n === 2) s = d.two || (numAr(2) + ' ' + d.w);
+  else if (n >= 3 && n <= 10 && d.few) s = AR_FEW[n] + ' ' + d.few;
+  else s = numAr(n) + ' ' + d.w;
+  return s + half;
+}
+const AR_LAT = { a: 'ايه', b: 'بي', c: 'سي', d: 'دي', e: 'إي', f: 'إف', g: 'جي', h: 'إتْش', i: 'آي', j: 'جاي', k: 'كاي', l: 'إل', m: 'إم',
+  n: 'إن', o: 'أو', p: 'بي', q: 'كيو', r: 'آر', s: 'إس', t: 'تي', u: 'يو', v: 'في', w: 'دَبْليو', x: 'إكْس', y: 'واي', z: 'زِد' };
+// اسم الصنف زي ما هيتقري بالصوت: من غير العبوة والخصم والعروض، والأرقام والوحدات كلام
+function spokenName(name) {
+  let s = ' ' + String(name || '') + ' ';
+  s = s.replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 0x660)).replace(/٫/g, '.');
+  // الخصم والتوفير والعرض (من أول الكلمة لآخر الاسم) - مش أول كلمة في الاسم
+  s = s.replace(/(\S\s+)(خصم|وفر|توفير|عرض)(\s|\d|$).*$/, '$1');
+  s = s.replace(/\d+(\.\d+)?\s*%/g, ' ');
+  // العبوة والكرتونة: *24 ، (5*1) ، 3*1 ، 6x1
+  s = s.replace(/\(\s*\d+\s*[*x×]\s*\d+\s*\)/gi, ' ').replace(/\d+\s*[*×]\s*\d+/g, ' ').replace(/\b\d+\s*x\s*\d+\b/gi, ' ').replace(/[*×]\s*\d+/g, ' ');
+  s = s.replace(/[()[\]{}«»"'_|\\/*×%#]+/g, ' ').replace(/[+&]/g, ' وْ ');
+  // أرقام الموديل (صبغة 6-80) الأول، علشان ما تلزقش في الكلمة اللي بعدها
+  s = s.replace(/(\d+)\s*-\s*(\d+)/g, (m, a, b) => ' ' + numAr(a) + ' شَرْطَة ' + numAr(b) + ' ');
+  // رقم بعده وحدة: لازق فيها، أو بمسافة لو الكلمة وحدة معروفة (مل، لتر، قطعة...)
+  s = s.replace(/(\d+)(?:\.(\d+))?(\s*)([ء-يa-zA-Z]+)/g, (m, a, f, sp, w) =>
+    sp && !AR_UNITS.some(x => x[0].test(w)) ? m : ' ' + unitAr(Number(a), f ? f.replace(/0+$/, '') : '', w) + ' ');
+  // أرقام لوحدها (رقم 4)
+  s = s.replace(/(\d+)\.(\d+)/g, (m, a, b) => ' ' + numAr(a) + ' فاصْلَة ' + numAr(b) + ' ');
+  s = s.replace(/\d+/g, m => ' ' + numAr(m) + ' ');
+  // الكلام الإنجليزي القصير (VGR, XL) يتقري حرف حرف
+  s = s.replace(/[a-zA-Z]+/g, m => m.length <= 5 && m === m.toUpperCase() ? ' ' + m.toLowerCase().split('').map(c => AR_LAT[c]).join(' ') + ' ' : ' ' + m + ' ');
+  s = s.replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  return s || String(name || '');
+}
+function sayItem(c) { return spokenName(c.name) + '. مَطْلوب ' + numAr(c.qty - c.done); }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+// now = يقطع أي كلام شغال (اسم الصنف مثلاً) ويقول ده على طول
+// موبايلات أندرويد كتير لو الكلام الجديد اتبعت في نفس لحظة الإيقاف بتكمّل القديم - فبنستنى جزء صغير من الثانية
+let sayWait = null;
+function sayGo(text) {
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = arVoice ? arVoice.lang : 'ar-EG'; if (arVoice) u.voice = arVoice;
+  u.rate = Number(ls('wh_voice_rate')) || 1; u.volume = 1;
+  try { speechSynthesis.resume(); } catch (e) {}
+  speechSynthesis.speak(u);
+}
 function say(text, now) {
   if (!st.voice || !('speechSynthesis' in window)) return;
   try {
-    if (now) speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = arVoice ? arVoice.lang : 'ar-EG'; if (arVoice) u.voice = arVoice;
-    u.rate = Number(ls('wh_voice_rate')) || 1; u.volume = 1;
-    speechSynthesis.speak(u);
+    if (now) {
+      const busy = speechSynthesis.speaking || speechSynthesis.pending || !!sayWait;
+      if (sayWait) clearTimeout(sayWait.t);
+      speechSynthesis.cancel();
+      if (!busy) { sayWait = null; sayGo(text); return; }
+      sayWait = { list: [text], t: setTimeout(() => { const w = sayWait; sayWait = null; if (w) w.list.forEach(x => { try { sayGo(x); } catch (e) {} }); }, 140) };
+    } else if (sayWait) sayWait.list.push(text);
+    else sayGo(text);
   } catch (e) {}
 }
 const ICO_VOL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
@@ -856,7 +950,7 @@ function paintFrames() { $('prep').classList.toggle('noframe', !st.frames); $('f
 $('frameToggle').onclick = () => { st.frames = !st.frames; ls('wh_frames', st.frames ? '1' : '0'); paintFrames(); };
 $('voiceToggle').onclick = () => {
   st.voice = !st.voice; ls('wh_voice', st.voice ? '1' : '0'); paintVoice();
-  if (st.voice) { const c = curItem(); say(c ? c.name + '. مَطْلوب ' + numAr(c.qty - c.done) : 'الصوت شَغّال', true); } else try { speechSynthesis.cancel(); } catch (e) {}
+  if (st.voice) { const c = curItem(); say(c ? sayItem(c) : 'الصوت شَغّال', true); } else try { speechSynthesis.cancel(); } catch (e) {}
 };
 
 // ---------- اللوجوهات ----------
@@ -1109,7 +1203,7 @@ function wireFsSettings(bg) {
 
 // ---------- مشاركة رابط التطبيق بـ QR ----------
 const APP_URL = 'https://ekotb55-code.github.io/modaqqeq-warehouse/';
-const APP_VER = 17; // رقم النسخة - بيزيد مع كل تحديث
+const APP_VER = 18; // رقم النسخة - بيزيد مع كل تحديث
 const QR_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>';
 function loadQrLib() {
   if (window.qrcode) return Promise.resolve();
@@ -1357,7 +1451,7 @@ function renderPrep(hitN) {
   // أول ما يبدأ صنف جديد: الموبايل يقول اسمه والمطلوب منه
   if (cur && st.lastAnn !== cur.n && !$('prep').classList.contains('hidden')) {
     st.lastAnn = cur.n;
-    say(cur.name + '. مَطْلوب ' + numAr(cur.qty - cur.done), false);
+    say(sayItem(cur), false);
   }
 }
 $('curBox').addEventListener('click', e => {
@@ -1556,44 +1650,66 @@ async function camStart() {
       if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
       if (caps.zoom && caps.zoom.max > caps.zoom.min) { st.zoomCaps = caps.zoom; $('camZoom').classList.remove('hidden'); if (st.zoomOn) setZoom(true); }
     } catch (e) {}
+    // بنقرا من جوّه المربع بس: بنقص الجزء ده من صورة الكاميرا ونشوف فيه
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+    const grab = () => {
+      const r = scanCrop(vid); if (!r) return null;
+      const k = Math.min(1, 1000 / r.w), w = Math.round(r.w * k), h = Math.round(r.h * k);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      cx.drawImage(vid, r.x, r.y, r.w, r.h, 0, 0, w, h);
+      return cv;
+    };
+    let alive = true;
+    stopLoop = () => { alive = false; };
     if ('BarcodeDetector' in window) {
       // ITF وCode39 اتشالوا: بيطلّعوا قرايات غلط من التكت المطبوعة
       const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] });
-      let alive = true;
-      stopLoop = () => { alive = false; };
-      // بندوّر في نص الصورة (أصغر = أسرع وأدق)، وكل تالت مرة في الصورة كلها لو الباركود على الجنب
-      const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
-      let k = 0;
       const tick = async () => {
         if (!alive) return;
         try {
-          const vw = vid.videoWidth, vh = vid.videoHeight;
-          let src = vid;
-          if (vw && vh && (k++ % 3) !== 2) {
-            const w = Math.round(vw * 0.8), h = Math.round(vh * 0.5);
-            if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-            cx.drawImage(vid, (vw - w) / 2, (vh - h) / 2, w, h, 0, 0, w, h);
-            src = cv;
-          }
-          const r = await det.detect(src);
-          if (r && r.length) r.forEach(x => { if (x.rawValue) onCode(x.rawValue, x.format); });
+          const src = grab();
+          if (src) { const r = await det.detect(src); if (r && r.length) r.forEach(x => { if (x.rawValue) onCode(x.rawValue, x.format); }); }
         } catch (e) {}
         setTimeout(tick, 15);
       };
       tick();
     } else {
       await loadZx();
-      if (!stream) return;
-      zx = new ZXing.BrowserMultiFormatReader();
-      const cb = res => { if (!res) return; let f = ''; try { f = String(ZXing.BarcodeFormat[res.getBarcodeFormat()] || ''); } catch (e) {} if (/ITF|CODE_39|CODABAR|CODE_93/.test(f)) return; onCode(res.getText(), f); };
-      if (typeof zx.decodeFromStream === 'function') zx.decodeFromStream(stream, vid, cb);
-      else zx.decodeFromVideoElementContinuously(vid, cb);
-      stopLoop = () => { try { zx.reset(); } catch (e) {} };
+      if (!stream || !alive) return;
+      const Z = window.ZXing, F = Z.BarcodeFormat, hints = new Map();
+      hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128]);
+      hints.set(Z.DecodeHintType.TRY_HARDER, true);
+      const rd = new Z.MultiFormatReader(); rd.setHints(hints);
+      const FN = { EAN_13: 'ean_13', EAN_8: 'ean_8', UPC_A: 'upc_a', UPC_E: 'upc_e', CODE_128: 'code_128' };
+      const tick = () => {
+        if (!alive) return;
+        try {
+          const src = grab();
+          if (src) {
+            const res = rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(src))));
+            if (res) onCode(res.getText(), FN[F[res.getBarcodeFormat()]] || '');
+          }
+        } catch (e) {} finally { try { rd.reset(); } catch (e) {} }
+        setTimeout(tick, 60);
+      };
+      tick();
     }
   } catch (err) {
     camStop();
     setLast('bad', /Permission|NotAllowed|denied/i.test(String(err && (err.name || err.message))) ? 'لازم تسمح للتطبيق يستخدم الكاميرا' : 'الكاميرا مش شغالة', 'دوس هنا علشان تشغّلها تاني', '');
   }
+}
+// مكان المربع على الشاشة ← نفس المكان في صورة الكاميرا (الصورة مالية الشاشة ومتقصوصة من الجناب)
+function scanCrop(vid) {
+  const b = $('scanBox'), vw = vid.videoWidth, vh = vid.videoHeight;
+  if (!b || !vw || !vh) return null;
+  const pr = vid.getBoundingClientRect(), br = b.getBoundingClientRect();
+  if (!pr.width || !br.width || !br.height) return null;
+  const sc = Math.max(pr.width / vw, pr.height / vh);
+  const ox = pr.left + (pr.width - vw * sc) / 2, oy = pr.top + (pr.height - vh * sc) / 2;
+  const x = Math.max(0, (br.left - ox) / sc), y = Math.max(0, (br.top - oy) / sc);
+  const w = Math.min(vw - x, br.width / sc), h = Math.min(vh - y, br.height / sc);
+  return w > 20 && h > 20 ? { x: x, y: y, w: w, h: h } : null;
 }
 function camStop() {
   if (stopLoop) { try { stopLoop(); } catch (e) {} stopLoop = null; }
@@ -1720,8 +1836,8 @@ async function handleCode(code) {
     else {
       beep(false);
       const m = match[0];
-      if (m.done >= m.qty && !m.na) { say('الصنف ده خِلِص. هات ' + cur.name, true); return setLast('bad', 'الصنف ده خلص - رجّع القطعة', m.name, 'المطلوب دلوقتي: ' + cur.name + ' · باركود ' + code); }
-      say('مش ده. هات ' + cur.name, true);
+      if (m.done >= m.qty && !m.na) { say('الصنف ده خِلِص. هات ' + spokenName(cur.name), true); return setLast('bad', 'الصنف ده خلص - رجّع القطعة', m.name, 'المطلوب دلوقتي: ' + cur.name + ' · باركود ' + code); }
+      say('مش ده. هات ' + spokenName(cur.name), true);
       return setLast('bad', 'مش ده الدور - رجّعه مكانه', m.name, 'هات: ' + cur.name + ' · باركود ' + code);
     }
   } else {
