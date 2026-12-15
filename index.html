@@ -129,6 +129,10 @@ applyFs(fsLevel());
   .ord .l1 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .ord .nm { font-size: calc(16px * var(--fs)); font-weight: 800; }
   .ord .sub { font-size: calc(12px * var(--fs)); color: var(--mute); }
+  .ostat { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .ostat span { background: var(--bg); border-radius: 8px; padding: 2px 8px; font-size: calc(12px * var(--fs)); color: var(--mute); white-space: nowrap; }
+  .ostat b { color: var(--ink, #0B2540); font-weight: 800; }
+  .ostat .lf b { color: var(--blue); }
   .tag { font-size: calc(11px * var(--fs)); font-weight: 800; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
   .t-new { color: #355070; background: #F1F5FA; }
   .t-work { color: var(--blue); background: var(--blue-l); }
@@ -185,7 +189,9 @@ applyFs(fsLevel());
   .pinfo { flex: 1; min-width: 0; text-align: center; line-height: 1.25; }
   .pinfo b { display: block; font-size: calc(15px * var(--fs)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pinfo span { display: block; font-size: calc(11px * var(--fs)); color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pill { background: var(--blue); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: calc(13px * var(--fs)); font-weight: 800; white-space: nowrap; flex: none; }
+  .pill { background: var(--blue); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: calc(13px * var(--fs)); font-weight: 800; white-space: nowrap; flex: none; text-align: center; line-height: 1.25; }
+  .pill small { display: block; font-size: calc(10px * var(--fs)); font-weight: 700; opacity: .9; }
+  .pill.two { border-radius: 12px; padding: 3px 9px; }
   .thin { height: 3px; background: var(--line); margin: 0 -8px; }
   .thin i { display: block; height: 100%; background: var(--gold); transition: width .3s; }
   .pbody { position: relative; z-index: 2; flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; -webkit-overflow-scrolling: touch; }
@@ -1203,7 +1209,7 @@ function wireFsSettings(bg) {
 
 // ---------- مشاركة رابط التطبيق بـ QR ----------
 const APP_URL = 'https://ekotb55-code.github.io/modaqqeq-warehouse/';
-const APP_VER = 19; // رقم النسخة - بيزيد مع كل تحديث
+const APP_VER = 20; // رقم النسخة - بيزيد مع كل تحديث
 const QR_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>';
 function loadQrLib() {
   if (window.qrcode) return Promise.resolve();
@@ -1343,14 +1349,23 @@ function renderOrders() {
   $('olist').innerHTML = list.map(o => {
     const pct = o.n ? Math.round(100 * (o.done || 0) / o.n) : 0;
     const mine = o.status === ST.WORK && o.prep === st.user.name;
-    const sub = o.store + ' · طلب ' + o.id + ' · ' + o.n + ' صنف' +
+    const sub = o.store + ' · طلب ' + o.id +
       (o.status === ST.WORK || o.status === ST.WAIT ? ' · ' + esc(o.prep) : '') + (o.status === ST.DONE ? ' · اعتمدها ' + esc(o.appr) : '');
     return '<div class="ord' + (mine ? ' work' : '') + '" data-id="' + esc(o.id) + '">' +
       '<div class="ic">' + ICO_SHOP + '</div><div class="bd"><div class="l1"><span class="nm">' + esc(o.branch) + '</span>' +
       '<span class="tag ' + (TAGC[o.status] || 't-new') + '">' + esc(o.status) + '</span></div>' +
-      '<div class="sub">' + esc(sub) + '</div>' +
+      '<div class="sub">' + esc(sub) + '</div>' + ordStat(o) +
       ([ST.WORK, ST.BACK].indexOf(o.status) >= 0 ? '<div class="pbar"><i style="width:' + pct + '%"></i></div>' : '') + '</div></div>';
   }).join('');
+}
+// كام صنف وكام قطعة: المطلوب، والفاضل (أو اللي اتحضّر لو الطلبية خلصت)
+function ordStat(o) {
+  const n = o.n || 0, dn = Math.min(n, o.done || 0), hasQ = o.q != null;
+  const q = Number(o.q) || 0, pd = Math.min(q, Number(o.pd) || 0);
+  const fin = o.status === ST.WAIT || o.status === ST.DONE, cancel = o.status === ST.CANCEL;
+  const part = (lbl, tot, d, unit) => '<span' + (fin || cancel ? '' : ' class="lf"') + '>' + lbl + ' <b>' + tot + '</b>' +
+    (cancel ? '' : fin ? ' · اتحضّر <b>' + d + '</b>' : ' · فاضل <b>' + (tot - d) + '</b>') + '</span>';
+  return '<div class="ostat">' + part('الأصناف', n, dn) + (hasQ ? part('القطع', q, pd) : '') + '</div>';
 }
 $('chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) { st.filter = c.dataset.f; renderOrders(); } });
 $('storeSel').onchange = e => { st.store = e.target.value; renderOrders(); };
@@ -1424,7 +1439,9 @@ function curItem() { return (st.pick != null && st.items.find(it => it.n === st.
 function renderPrep(hitN) {
   const items = st.items;
   const handled = items.filter(it => !isOpen(it)).length;
-  $('pCount').textContent = handled + ' من ' + items.length;
+  const pq = items.reduce((a, it) => a + (it.qty || 0), 0), pdn = items.reduce((a, it) => a + Math.min(it.qty || 0, it.done || 0), 0);
+  $('pCount').innerHTML = handled + ' من ' + items.length + ' صنف<small>فاضل ' + (pq - pdn) + ' من ' + pq + ' قطعة</small>';
+  $('pCount').classList.add('two');
   $('pTrack').style.width = (items.length ? Math.round(100 * handled / items.length) : 0) + '%';
   const cur = curItem();
   const pending = items.filter(it => isOpen(it) && (!cur || it.n !== cur.n));
