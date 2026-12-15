@@ -1203,7 +1203,7 @@ function wireFsSettings(bg) {
 
 // ---------- مشاركة رابط التطبيق بـ QR ----------
 const APP_URL = 'https://ekotb55-code.github.io/modaqqeq-warehouse/';
-const APP_VER = 18; // رقم النسخة - بيزيد مع كل تحديث
+const APP_VER = 19; // رقم النسخة - بيزيد مع كل تحديث
 const QR_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>';
 function loadQrLib() {
   if (window.qrcode) return Promise.resolve();
@@ -1852,7 +1852,7 @@ async function handleCode(code) {
   const itemDone = it.done >= it.qty;
   const orderDone = itemDone && !st.items.some(isOpen);
   if (orderDone) { sndOrderDone(); say('خلاص، الطلبية خِلْصِت. صَوَّر البَرْنِيكَة', true); }
-  else if (itemDone) { sndLast(); say('خِلِص', true); }
+  else if (itemDone) { sndLast(); say('تَمّ التَّحْضير', true); }
   else { beep(true); say(numAr(it.done), true); }
   setLast('ok', itemDone ? 'الصنف اكتمل ✓' : 'اتحسبت قطعة', it.name, it.done + ' من ' + it.qty);
   changed(it.n);
